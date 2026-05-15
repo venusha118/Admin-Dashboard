@@ -1,0 +1,4170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+    <title>ALTMEDIIA – Admin Panel</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060912;
+            --sf: #0c1220;
+            --sf2: #111828;
+            --sf3: #18243a;
+            --bd: #1a2840;
+            --bd2: #1f3050;
+            --ac: #3d7fff;
+            --ac2: #6366f1;
+            --acg: rgba(61, 127, 255, .18);
+            --gd: #f5c842;
+            --gds: rgba(245, 200, 66, .12);
+            --red: #f04060;
+            --reds: rgba(240, 64, 96, .12);
+            --grn: #1ed98a;
+            --grns: rgba(30, 217, 138, .12);
+            --ora: #ff8c42;
+            --oras: rgba(255, 140, 66, .12);
+            --pur: #a855f7;
+            --purs: rgba(168, 85, 247, .12);
+            --tx: #dde6f5;
+            --tx2: #7a90b0;
+            --tx3: #3d5070;
+            --sw: 254px;
+            --hh: 60px;
+            --r: 14px;
+            --rs: 10px;
+            --sh: rgba(0, 0, 0, .5)
+        }
+
+        [data-theme=light] {
+            --bg: #edf1fa;
+            --sf: #fff;
+            --sf2: #f2f5fc;
+            --sf3: #e8eef8;
+            --bd: #d5def0;
+            --bd2: #bfcce6;
+            --ac: #2563eb;
+            --ac2: #4f46e5;
+            --acg: rgba(37, 99, 235, .12);
+            --gd: #b45309;
+            --gds: rgba(180, 83, 9, .1);
+            --red: #dc2626;
+            --reds: rgba(220, 38, 38, .1);
+            --grn: #059669;
+            --grns: rgba(5, 150, 105, .1);
+            --ora: #d97706;
+            --oras: rgba(217, 119, 6, .1);
+            --pur: #7c3aed;
+            --purs: rgba(124, 58, 237, .1);
+            --tx: #0f1c38;
+            --tx2: #3d5070;
+            --tx3: #7a90b0;
+            --sh: rgba(0, 0, 0, .08)
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            font-size: 14px
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--tx);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background .3s, color .3s
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bd2);
+            border-radius: 99px
+        }
+
+        .screen {
+            display: none
+        }
+
+        .screen.active {
+            display: block
+        }
+
+        .orb {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden
+        }
+
+        .orb::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(ellipse, rgba(61, 127, 255, .13), transparent 70%);
+            animation: o1 9s ease-in-out infinite
+        }
+
+        .orb::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 55%;
+            height: 55%;
+            background: radial-gradient(ellipse, rgba(168, 85, 247, .1), transparent 70%);
+            animation: o2 11s ease-in-out infinite
+        }
+
+        @keyframes o1 {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.1) translate(2%, 2%)
+            }
+        }
+
+        @keyframes o2 {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08) translate(-2%, -2%)
+            }
+        }
+
+        .tp-fixed {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 9000;
+            display: flex;
+            gap: 2px;
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 99px;
+            padding: 3px;
+            box-shadow: 0 4px 16px var(--sh)
+        }
+
+        .tp-fixed button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 99px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            background: none;
+            color: var(--tx2);
+            transition: all .2s
+        }
+
+        .tp-fixed button.on {
+            background: var(--ac);
+            color: #fff
+        }
+
+        /* LOGIN */
+        #screen-login {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        #screen-login.active {
+            display: flex
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .55);
+            animation: rise .5s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        [data-theme=light] .login-card {
+            box-shadow: 0 16px 48px rgba(0, 0, 0, .1)
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .lc-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .lc-tab {
+            flex: 1;
+            padding: 15px 12px;
+            border: none;
+            background: none;
+            color: var(--tx2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px
+        }
+
+        .lc-tab.on {
+            color: var(--ac);
+            border-bottom-color: var(--ac)
+        }
+
+        .lc-tab:hover:not(.on) {
+            color: var(--tx)
+        }
+
+        .lc-body {
+            padding: 28px 30px 26px
+        }
+
+        @media(max-width:480px) {
+            .lc-body {
+                padding: 22px 18px 20px
+            }
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.5px
+        }
+
+        .logo em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--ac), var(--ac2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .lsub {
+            font-size: 12.5px;
+            color: var(--tx2);
+            margin-top: 2px;
+            margin-bottom: 22px
+        }
+
+        .rtabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px;
+            background: var(--bg);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 3px;
+            margin-bottom: 14px
+        }
+
+        .rtab {
+            padding: 9px 10px;
+            border: none;
+            cursor: pointer;
+            background: none;
+            color: var(--tx2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 9px;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px
+        }
+
+        .rtab.on {
+            background: var(--sf2);
+            color: var(--tx);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .2)
+        }
+
+        .rdot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .astrip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 8px 10px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs)
+        }
+
+        .albl {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--tx3);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            align-self: center;
+            margin-right: 2px
+        }
+
+        .ap {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        .ap-b {
+            background: var(--acg);
+            color: var(--ac);
+            border: 1px solid rgba(61, 127, 255, .25)
+        }
+
+        .ap-g {
+            background: var(--grns);
+            color: var(--grn);
+            border: 1px solid rgba(30, 217, 138, .25)
+        }
+
+        .ap-l {
+            background: rgba(255, 255, 255, .03);
+            color: var(--tx3);
+            border: 1px solid var(--bd)
+        }
+
+        [data-theme=light] .ap-l {
+            background: rgba(0, 0, 0, .03)
+        }
+
+        .fg {
+            margin-bottom: 13px
+        }
+
+        .fg label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            color: var(--tx2);
+            margin-bottom: 5px
+        }
+
+        .fg input,
+        .fg select {
+            width: 100%;
+            background: var(--sf2);
+            border: 1.5px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--tx);
+            padding: 11px 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s
+        }
+
+        .fg input:focus,
+        .fg select:focus {
+            border-color: var(--ac);
+            box-shadow: 0 0 0 3px var(--acg)
+        }
+
+        .fg select option {
+            background: var(--sf2);
+            color: var(--tx)
+        }
+
+        .pw-wrap {
+            position: relative
+        }
+
+        .pw-wrap input {
+            padding-right: 42px
+        }
+
+        .pw-eye {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--tx2);
+            font-size: 15px;
+            padding: 4px;
+            transition: color .15s
+        }
+
+        .pw-eye:hover {
+            color: var(--tx)
+        }
+
+        .orow {
+            display: flex;
+            gap: 5px
+        }
+
+        .orow input {
+            flex: 1;
+            max-width: 52px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            padding: 10px 0;
+            background: var(--sf2);
+            border: 1.5px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--tx);
+            outline: none;
+            transition: border-color .2s
+        }
+
+        .orow input:focus {
+            border-color: var(--ac);
+            box-shadow: 0 0 0 3px var(--acg)
+        }
+
+        .err {
+            color: var(--red);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none
+        }
+
+        .lbtn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: var(--rs);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+            margin-top: 5px
+        }
+
+        .lbtn.blue {
+            background: linear-gradient(135deg, var(--ac), var(--ac2));
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(61, 127, 255, .35)
+        }
+
+        .lbtn.blue:hover {
+            box-shadow: 0 6px 24px rgba(61, 127, 255, .5);
+            transform: translateY(-1px)
+        }
+
+        .lbtn.purp {
+            background: linear-gradient(135deg, var(--pur), #6d28d9);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(168, 85, 247, .3)
+        }
+
+        .lbtn.purp:hover {
+            box-shadow: 0 6px 24px rgba(168, 85, 247, .45);
+            transform: translateY(-1px)
+        }
+
+        .lbtn.grn {
+            background: linear-gradient(135deg, var(--grn), #059669);
+            color: #000;
+            box-shadow: 0 4px 14px rgba(30, 217, 138, .28)
+        }
+
+        .lbtn.grn:hover {
+            box-shadow: 0 6px 20px rgba(30, 217, 138, .4);
+            transform: translateY(-1px)
+        }
+
+        .lbtn.ghost {
+            background: var(--sf2);
+            color: var(--tx2);
+            border: 1px solid var(--bd)
+        }
+
+        .lbtn.ghost:hover {
+            border-color: var(--ac);
+            color: var(--ac)
+        }
+
+        .lbtn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none !important
+        }
+
+        .hint-row {
+            margin-top: 12px;
+            padding: 8px 11px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .hint-row span {
+            font-size: 10px;
+            color: var(--tx3);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            flex-shrink: 0
+        }
+
+        .hint-row code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--tx2);
+            flex: 1;
+            min-width: 0
+        }
+
+        .hint-row button {
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: none;
+            background: var(--acg);
+            color: var(--ac);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif
+        }
+
+        .hint-row button:hover {
+            background: rgba(61, 127, 255, .3)
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--bd)
+        }
+
+        .divider span {
+            font-size: 11px;
+            color: var(--tx3);
+            text-transform: uppercase;
+            letter-spacing: .4px
+        }
+
+        .fr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+
+        @media(max-width:400px) {
+            .fr {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sticker {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            z-index: 9999;
+            background: var(--grn);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(30, 217, 138, .35);
+            transition: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .35s;
+            opacity: 0;
+            white-space: nowrap;
+            pointer-events: none
+        }
+
+        .sticker.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1
+        }
+
+        /* DASHBOARD */
+        #screen-dash {
+            display: none
+        }
+
+        #screen-dash.active {
+            display: flex;
+            min-height: 100vh
+        }
+
+        /* LOGOUT MODAL */
+        .lo-ov {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(6, 9, 18, .82);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .lo-ov.open {
+            display: flex;
+            animation: fadeIn .2s
+        }
+
+        .lo-card {
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 22px;
+            padding: 34px 30px 26px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .6);
+            animation: scaleIn .25s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .lo-wave {
+            font-size: 46px;
+            display: block;
+            margin-bottom: 12px;
+            animation: wave 1s ease
+        }
+
+        @keyframes wave {
+            0% {
+                transform: rotate(0)
+            }
+
+            25% {
+                transform: rotate(18deg)
+            }
+
+            50% {
+                transform: rotate(-14deg)
+            }
+
+            75% {
+                transform: rotate(12deg)
+            }
+
+            100% {
+                transform: rotate(0)
+            }
+        }
+
+        .lo-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 6px
+        }
+
+        .lo-sub {
+            font-size: 13px;
+            color: var(--tx2);
+            line-height: 1.65;
+            margin-bottom: 20px
+        }
+
+        .lo-sub strong {
+            color: var(--ac)
+        }
+
+        .lo-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: 99px;
+            padding: 4px 12px 4px 4px;
+            margin-bottom: 14px
+        }
+
+        .lo-av {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ac), var(--ac2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 800;
+            color: #fff
+        }
+
+        .lo-uname {
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .lo-btns {
+            display: flex;
+            gap: 8px
+        }
+
+        .lo-yes {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: var(--rs);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--red), #b91c3a);
+            color: #fff;
+            transition: all .2s
+        }
+
+        .lo-yes:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(240, 64, 96, .4)
+        }
+
+        .lo-no {
+            flex: 1;
+            padding: 11px;
+            border: 1px solid var(--bd2);
+            border-radius: var(--rs);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--sf2);
+            color: var(--tx2);
+            transition: all .2s
+        }
+
+        .lo-no:hover {
+            border-color: var(--ac);
+            color: var(--ac)
+        }
+
+        /* DASH THEME PILL */
+        .d-tp {
+            display: flex;
+            gap: 2px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: 99px;
+            padding: 3px
+        }
+
+        .d-tp button {
+            width: 27px;
+            height: 27px;
+            border: none;
+            border-radius: 99px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            background: none;
+            color: var(--tx2);
+            transition: all .2s
+        }
+
+        .d-tp button.on {
+            background: var(--ac);
+            color: #fff
+        }
+
+        /* ─── SWITCH USER BUTTON + DROPDOWN ─── */
+        .sw-wrap {
+            position: relative
+        }
+
+        .sw-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: var(--rs);
+            border: 1px solid var(--bd);
+            background: var(--sf2);
+            color: var(--tx2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            user-select: none
+        }
+
+        .sw-btn:hover,
+        .sw-wrap.open .sw-btn {
+            border-color: var(--pur);
+            color: var(--pur);
+            background: var(--purs)
+        }
+
+        .sw-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--grn);
+            box-shadow: 0 0 5px var(--grn);
+            flex-shrink: 0
+        }
+
+        .sw-chevron {
+            font-size: 9px;
+            transition: transform .2s;
+            display: inline-block
+        }
+
+        .sw-wrap.open .sw-chevron {
+            transform: rotate(180deg)
+        }
+
+        .sw-dropdown {
+            position: absolute;
+            top: calc(100% + 7px);
+            right: 0;
+            width: 230px;
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
+            z-index: 8000;
+            overflow: hidden;
+            animation: ddIn .2s cubic-bezier(.16, 1, .3, 1);
+            display: none
+        }
+
+        .sw-wrap.open .sw-dropdown {
+            display: block
+        }
+
+        @keyframes ddIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .sw-dd-head {
+            padding: 12px 14px 10px;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .sw-dd-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--tx3);
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            margin-bottom: 8px
+        }
+
+        .sw-dd-active {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            background: var(--acg);
+            border: 1px solid rgba(61, 127, 255, .2);
+            border-radius: 9px
+        }
+
+        .sw-dd-active-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: var(--ac);
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        .sw-dd-active-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--tx)
+        }
+
+        .sw-dd-active-email {
+            font-size: 11px;
+            color: var(--tx2)
+        }
+
+        .sw-dd-section {
+            padding: 10px 14px
+        }
+
+        .sw-dd-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--tx3);
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            margin-bottom: 7px
+        }
+
+        .sw-role-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all .15s;
+            border: 1px solid transparent
+        }
+
+        .sw-role-opt:hover {
+            background: var(--sf2);
+            border-color: var(--bd)
+        }
+
+        .sw-role-opt.is-current {
+            opacity: .45;
+            pointer-events: none;
+            cursor: default
+        }
+
+        .sw-role-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0
+        }
+
+        .sw-role-icon.super {
+            background: var(--acg);
+            color: var(--ac)
+        }
+
+        .sw-role-icon.sub {
+            background: var(--purs);
+            color: var(--pur)
+        }
+
+        .sw-role-info {
+            flex: 1;
+            min-width: 0
+        }
+
+        .sw-role-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--tx)
+        }
+
+        .sw-role-desc {
+            font-size: 11px;
+            color: var(--tx2);
+            margin-top: 1px
+        }
+
+        .sw-role-arrow {
+            font-size: 11px;
+            color: var(--tx3);
+            flex-shrink: 0
+        }
+
+        .sw-role-opt:hover .sw-role-arrow {
+            color: var(--ac)
+        }
+
+        /* ─── SWITCH LOGIN OVERLAY (in-page) ─── */
+        .swl-ov {
+            position: fixed;
+            inset: 0;
+            z-index: 8500;
+            background: rgba(6, 9, 18, .88);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .swl-ov.open {
+            display: flex;
+            animation: fadeIn .2s
+        }
+
+        .swl-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .65);
+            animation: scaleIn .28s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .swl-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--bd);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .swl-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 800
+        }
+
+        .swl-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--tx3);
+            font-size: 17px;
+            transition: color .15s;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px
+        }
+
+        .swl-close:hover {
+            color: var(--red);
+            background: var(--reds)
+        }
+
+        .swl-body {
+            padding: 20px
+        }
+
+        .swl-role-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: var(--rs);
+            margin-bottom: 16px
+        }
+
+        .swl-role-strip.super {
+            background: var(--acg);
+            border: 1px solid rgba(61, 127, 255, .25)
+        }
+
+        .swl-role-strip.sub {
+            background: var(--purs);
+            border: 1px solid rgba(168, 85, 247, .25)
+        }
+
+        .swl-role-icon {
+            font-size: 16px
+        }
+
+        .swl-role-name {
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .swl-role-name.super {
+            color: var(--ac)
+        }
+
+        .swl-role-name.sub {
+            color: var(--pur)
+        }
+
+        .swl-role-desc {
+            font-size: 11px;
+            color: var(--tx2);
+            margin-left: auto
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 14px;
+            border-radius: var(--rs);
+            border: none;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all .18s;
+            white-space: nowrap
+        }
+
+        .bp {
+            background: var(--ac);
+            color: #fff
+        }
+
+        .bp:hover {
+            background: #2d6ef0
+        }
+
+        .bs {
+            background: var(--grn);
+            color: #000
+        }
+
+        .bs:hover {
+            opacity: .88
+        }
+
+        .bd {
+            background: var(--red);
+            color: #fff
+        }
+
+        .bd:hover {
+            opacity: .88
+        }
+
+        .bw {
+            background: var(--ora);
+            color: #000
+        }
+
+        .bw:hover {
+            opacity: .88
+        }
+
+        .bg {
+            background: transparent;
+            color: var(--tx2);
+            border: 1px solid var(--bd)
+        }
+
+        .bg:hover {
+            border-color: var(--ac);
+            color: var(--ac)
+        }
+
+        .bsm {
+            padding: 5px 9px;
+            font-size: 12px;
+            border-radius: 7px
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        /* SIDEBAR */
+        .sb-ov {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            z-index: 199;
+            backdrop-filter: blur(2px)
+        }
+
+        .sb-ov.open {
+            display: block
+        }
+
+        .sb {
+            width: var(--sw);
+            min-height: 100vh;
+            background: var(--sf);
+            border-right: 1px solid var(--bd);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 200;
+            overflow-y: auto;
+            transition: transform .28s ease, background .3s;
+            flex-shrink: 0
+        }
+
+        @media(max-width:900px) {
+            .sb {
+                transform: translateX(-100%)
+            }
+
+            .sb.open {
+                transform: translateX(0)
+            }
+
+            .d-main {
+                margin-left: 0 !important
+            }
+        }
+
+        .sbhead {
+            padding: 15px 15px 11px;
+            border-bottom: 1px solid var(--bd);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0
+        }
+
+        .sblogo .lt {
+            font-family: 'Syne', sans-serif;
+            font-size: 19px;
+            font-weight: 800
+        }
+
+        .sblogo .lt em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--ac), var(--ac2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .rb {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 5px;
+            padding: 2px 7px;
+            margin-top: 3px;
+            letter-spacing: .5px
+        }
+
+        .rb-s {
+            background: var(--acg);
+            color: var(--ac);
+            border: 1px solid rgba(61, 127, 255, .3)
+        }
+
+        .rb-u {
+            background: var(--purs);
+            color: var(--pur);
+            border: 1px solid rgba(168, 85, 247, .3)
+        }
+
+        .sb-x {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--tx2);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px
+        }
+
+        @media(max-width:900px) {
+            .sb-x {
+                display: block
+            }
+        }
+
+        .sbnav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 5px 0
+        }
+
+        .nst {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--tx3);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 10px 14px 3px
+        }
+
+        .ni {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            color: var(--tx2);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all .15s;
+            border-left: 2px solid transparent;
+            user-select: none
+        }
+
+        .ni:hover {
+            color: var(--tx);
+            background: var(--sf2)
+        }
+
+        .ni.active {
+            color: var(--ac);
+            background: var(--acg);
+            border-left-color: var(--ac)
+        }
+
+        .nbadge {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 99px;
+            padding: 2px 6px;
+            min-width: 18px;
+            text-align: center
+        }
+
+        .sbfoot {
+            padding: 10px 11px;
+            border-top: 1px solid var(--bd);
+            flex-shrink: 0
+        }
+
+        .sbfoot-u {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: 11px;
+            margin-bottom: 6px
+        }
+
+        .avt {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 11px;
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        .avt-s {
+            background: linear-gradient(135deg, var(--ac), var(--ac2))
+        }
+
+        .avt-u {
+            background: linear-gradient(135deg, var(--pur), #6d28d9)
+        }
+
+        .sbfoot-btns {
+            display: flex;
+            gap: 5px
+        }
+
+        .sfb {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 8px;
+            border-radius: var(--rs);
+            border: 1px solid var(--bd);
+            background: var(--sf2);
+            color: var(--tx2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .sfb:hover {
+            border-color: var(--ac);
+            color: var(--ac);
+            background: var(--acg)
+        }
+
+        .sfb.lo:hover {
+            border-color: var(--red);
+            color: var(--red);
+            background: var(--reds)
+        }
+
+        /* MAIN */
+        .d-main {
+            margin-left: var(--sw);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-width: 0;
+            overflow-x: hidden
+        }
+
+        .hdr {
+            height: var(--hh);
+            background: var(--sf);
+            border-bottom: 1px solid var(--bd);
+            display: flex;
+            align-items: center;
+            padding: 0 13px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 7px;
+            transition: background .3s
+        }
+
+        .mbtn {
+            display: none;
+            background: none;
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--tx2);
+            padding: 7px 9px;
+            cursor: pointer;
+            font-size: 15px;
+            flex-shrink: 0
+        }
+
+        @media(max-width:900px) {
+            .mbtn {
+                display: flex;
+                align-items: center;
+                justify-content: center
+            }
+        }
+
+        .htitle {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .hsrch {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            padding: 7px 10px;
+            width: 170px
+        }
+
+        .hsrch input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--tx);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            width: 100%
+        }
+
+        .hsrch input::placeholder {
+            color: var(--tx3)
+        }
+
+        @media(max-width:640px) {
+            .hsrch {
+                display: none
+            }
+        }
+
+        .hacts {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0
+        }
+
+        .nbell {
+            width: 33px;
+            height: 33px;
+            border-radius: var(--rs);
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--tx2);
+            position: relative;
+            font-size: 13px;
+            transition: all .15s
+        }
+
+        .nbell:hover {
+            border-color: var(--ac);
+            color: var(--ac)
+        }
+
+        .ndot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            border: 2px solid var(--sf)
+        }
+
+        .dcnt {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto
+        }
+
+        @media(max-width:640px) {
+            .dcnt {
+                padding: 11px
+            }
+        }
+
+        .pg {
+            display: none
+        }
+
+        .pg.active {
+            display: block;
+            animation: fadeIn .2s
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(.95)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .spin {
+            animation: spin .8s linear infinite;
+            display: inline-block
+        }
+
+        .rbanner {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: var(--purs);
+            border: 1px solid rgba(168, 85, 247, .3);
+            border-radius: var(--rs);
+            padding: 9px 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: var(--pur)
+        }
+
+        .rbanner.show {
+            display: flex
+        }
+
+        .sg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 9px;
+            margin-bottom: 16px
+        }
+
+        @media(max-width:480px) {
+            .sg {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 7px
+            }
+        }
+
+        .sc {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: var(--r);
+            padding: 13px 14px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color .2s, transform .2s
+        }
+
+        .sc:hover {
+            border-color: var(--bd2);
+            transform: translateY(-2px)
+        }
+
+        .sc::before {
+            content: '';
+            position: absolute;
+            top: -22px;
+            right: -22px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            opacity: .12
+        }
+
+        .sc.bl::before {
+            background: var(--ac)
+        }
+
+        .sc.gn::before {
+            background: var(--grn)
+        }
+
+        .sc.gd::before {
+            background: var(--gd)
+        }
+
+        .sc.re::before {
+            background: var(--red)
+        }
+
+        .sc.pu::before {
+            background: var(--pur)
+        }
+
+        .sc.or::before {
+            background: var(--ora)
+        }
+
+        .si {
+            width: 29px;
+            height: 29px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 13px
+        }
+
+        .sc.bl .si {
+            background: var(--acg);
+            color: var(--ac)
+        }
+
+        .sc.gn .si {
+            background: var(--grns);
+            color: var(--grn)
+        }
+
+        .sc.gd .si {
+            background: var(--gds);
+            color: var(--gd)
+        }
+
+        .sc.re .si {
+            background: var(--reds);
+            color: var(--red)
+        }
+
+        .sc.pu .si {
+            background: var(--purs);
+            color: var(--pur)
+        }
+
+        .sc.or .si {
+            background: var(--oras);
+            color: var(--ora)
+        }
+
+        .sv {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1
+        }
+
+        .sl {
+            font-size: 11px;
+            color: var(--tx2);
+            margin-top: 3px
+        }
+
+        .sh {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 7px
+        }
+
+        .stitle {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700
+        }
+
+        .ssub {
+            font-size: 12px;
+            color: var(--tx2);
+            margin-top: 2px
+        }
+
+        .shact {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .tw {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: var(--r);
+            overflow: hidden;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch
+        }
+
+        .dt {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 480px
+        }
+
+        .dt thead tr {
+            background: var(--sf2);
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .dt thead th {
+            padding: 8px 10px;
+            text-align: left;
+            color: var(--tx2);
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            white-space: nowrap
+        }
+
+        .dt tbody tr {
+            border-bottom: 1px solid var(--bd);
+            transition: background .12s
+        }
+
+        .dt tbody tr:last-child {
+            border-bottom: none
+        }
+
+        .dt tbody tr:hover {
+            background: var(--sf2)
+        }
+
+        .dt td {
+            padding: 8px 10px;
+            color: var(--tx);
+            vertical-align: middle
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--tx2)
+        }
+
+        .bdg {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 7px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .bdg::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .bg-g {
+            background: var(--grns);
+            color: var(--grn)
+        }
+
+        .bg-g::before {
+            background: var(--grn)
+        }
+
+        .bg-r {
+            background: var(--reds);
+            color: var(--red)
+        }
+
+        .bg-r::before {
+            background: var(--red)
+        }
+
+        .bg-d {
+            background: var(--gds);
+            color: var(--gd)
+        }
+
+        .bg-d::before {
+            background: var(--gd)
+        }
+
+        .bg-b {
+            background: var(--acg);
+            color: var(--ac)
+        }
+
+        .bg-b::before {
+            background: var(--ac)
+        }
+
+        .bg-o {
+            background: var(--oras);
+            color: var(--ora)
+        }
+
+        .bg-o::before {
+            background: var(--ora)
+        }
+
+        .bg-p {
+            background: var(--purs);
+            color: var(--pur)
+        }
+
+        .bg-p::before {
+            background: var(--pur)
+        }
+
+        .cg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 12px
+        }
+
+        @media(max-width:640px) {
+            .cg {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .card {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: var(--r);
+            padding: 14px
+        }
+
+        .ch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 11px;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .ctitle {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700
+        }
+
+        .mo {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: rgba(6, 9, 18, .86);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto
+        }
+
+        .mo.open {
+            display: flex;
+            animation: fadeIn .2s
+        }
+
+        .md {
+            background: var(--sf);
+            border: 1px solid var(--bd2);
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .6);
+            animation: scaleIn .25s ease
+        }
+
+        .md.wide {
+            max-width: 660px
+        }
+
+        .mtitle {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .mclose {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--tx3);
+            font-size: 17px;
+            transition: color .15s
+        }
+
+        .mclose:hover {
+            color: var(--red)
+        }
+
+        .mfoot {
+            display: flex;
+            gap: 7px;
+            justify-content: flex-end;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--bd);
+            flex-wrap: wrap
+        }
+
+        .f {
+            margin-bottom: 12px
+        }
+
+        .f label {
+            display: block;
+            color: var(--tx2);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            margin-bottom: 4px
+        }
+
+        .f input,
+        .f select,
+        .f textarea {
+            width: 100%;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--tx);
+            padding: 8px 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s
+        }
+
+        .f input:focus,
+        .f select:focus,
+        .f textarea:focus {
+            border-color: var(--ac);
+            box-shadow: 0 0 0 3px var(--acg)
+        }
+
+        .f select option {
+            background: var(--sf2);
+            color: var(--tx)
+        }
+
+        .f textarea {
+            min-height: 68px;
+            resize: vertical
+        }
+
+        .f2c {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        @media(max-width:460px) {
+            .f2c {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .ferr {
+            color: var(--red);
+            font-size: 11px;
+            margin-top: 3px;
+            display: none
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--sf2);
+            border-radius: var(--rs);
+            padding: 3px;
+            margin-bottom: 14px;
+            overflow-x: auto
+        }
+
+        .tb {
+            flex: 1;
+            min-width: fit-content;
+            padding: 6px 10px;
+            border: none;
+            cursor: pointer;
+            background: none;
+            color: var(--tx2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 7px;
+            transition: all .15s;
+            white-space: nowrap
+        }
+
+        .tb.active {
+            background: var(--sf3);
+            color: var(--tx);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .3)
+        }
+
+        .kr {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .kc {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            padding: 8px 12px;
+            flex: 1;
+            min-width: 65px
+        }
+
+        .kc .v {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800
+        }
+
+        .kc .l {
+            font-size: 11px;
+            color: var(--tx2);
+            margin-top: 2px;
+            text-align: center
+        }
+
+        .pw {
+            margin-bottom: 8px
+        }
+
+        .pm {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 12px
+        }
+
+        .pb {
+            height: 4px;
+            background: var(--sf3);
+            border-radius: 99px;
+            overflow: hidden
+        }
+
+        .pf {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 1s ease
+        }
+
+        .pf-b {
+            background: var(--ac)
+        }
+
+        .pf-g {
+            background: var(--grn)
+        }
+
+        .pf-d {
+            background: var(--gd)
+        }
+
+        .tgl {
+            width: 34px;
+            height: 19px;
+            background: var(--bd);
+            border-radius: 99px;
+            position: relative;
+            cursor: pointer;
+            transition: background .2s;
+            flex-shrink: 0
+        }
+
+        .tgl.on {
+            background: var(--grn)
+        }
+
+        .tgl::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #fff;
+            transition: left .2s
+        }
+
+        .tgl.on::after {
+            left: 17px
+        }
+
+        .chrt {
+            height: 110px;
+            background: var(--sf2);
+            border-radius: var(--rs);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-evenly;
+            padding: 9px;
+            gap: 3px
+        }
+
+        .cbar {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            background: linear-gradient(to top, var(--ac), rgba(61, 127, 255, .15));
+            min-width: 7px
+        }
+
+        .tl {
+            padding-left: 13px;
+            border-left: 2px solid var(--bd)
+        }
+
+        .tli {
+            position: relative;
+            padding: 0 0 10px 14px
+        }
+
+        .tli::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 4px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid var(--sf)
+        }
+
+        .tli.bl::before {
+            background: var(--ac)
+        }
+
+        .tli.gn::before {
+            background: var(--grn)
+        }
+
+        .tli.gd::before {
+            background: var(--gd)
+        }
+
+        .tli.re::before {
+            background: var(--red)
+        }
+
+        .tlt {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .tls {
+            font-size: 12px;
+            color: var(--tx2);
+            margin-top: 1px
+        }
+
+        .tltime {
+            font-size: 11px;
+            color: var(--tx3);
+            margin-top: 1px
+        }
+
+        .flow {
+            display: flex;
+            flex-direction: column
+        }
+
+        .fstep {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .fstep:last-child {
+            border-bottom: none
+        }
+
+        .fnum {
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: var(--ac);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .ft {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .fs {
+            font-size: 11px;
+            color: var(--tx2);
+            margin-top: 1px
+        }
+
+        .fb {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 11px;
+            align-items: center
+        }
+
+        .fb input,
+        .fb select {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--tx);
+            padding: 7px 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s
+        }
+
+        .fb input {
+            flex: 1;
+            min-width: 120px
+        }
+
+        .fb input:focus,
+        .fb select:focus {
+            border-color: var(--ac)
+        }
+
+        .fb select option {
+            background: var(--sf2)
+        }
+
+        .lvl {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .lr {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            padding: 7px 10px
+        }
+
+        .ln {
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: var(--acg);
+            color: var(--ac);
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .li {
+            flex: 1
+        }
+
+        .lt2 {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .ls2 {
+            font-size: 11px;
+            color: var(--tx2)
+        }
+
+        .lpct {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gd)
+        }
+
+        .pag {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            justify-content: flex-end;
+            margin-top: 8px;
+            flex-wrap: wrap
+        }
+
+        .pp {
+            width: 27px;
+            height: 27px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            color: var(--tx2);
+            transition: all .15s
+        }
+
+        .pp:hover,
+        .pp.active {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff
+        }
+
+        .alert {
+            padding: 9px 12px;
+            border-radius: var(--rs);
+            font-size: 13px;
+            margin-bottom: 11px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px
+        }
+
+        .a-danger {
+            background: var(--reds);
+            border: 1px solid rgba(240, 64, 96, .3);
+            color: var(--red)
+        }
+
+        .a-warn {
+            background: var(--oras);
+            border: 1px solid rgba(255, 140, 66, .3);
+            color: var(--ora)
+        }
+
+        .ua {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 11px;
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--tx3)
+        }
+
+        .eico {
+            font-size: 32px;
+            margin-bottom: 7px;
+            opacity: .4
+        }
+
+        .empty p {
+            font-size: 13px;
+            color: var(--tx2)
+        }
+
+        .sg2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px
+        }
+
+        #tc {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: calc(100vw - 28px)
+        }
+
+        .toast {
+            padding: 9px 12px;
+            border-radius: var(--rs);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 170px;
+            max-width: 280px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+            animation: scaleIn .3s ease
+        }
+
+        .toast.success {
+            background: var(--grn);
+            color: #000
+        }
+
+        .toast.error {
+            background: var(--red);
+            color: #fff
+        }
+
+        .toast.info {
+            background: var(--ac);
+            color: #fff
+        }
+
+        .toast.warn {
+            background: var(--ora);
+            color: #000
+        }
+
+        #admin-list .ar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--sf2);
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 5px;
+            flex-wrap: wrap
+        }
+
+        #admin-list .ar>div:nth-child(2) {
+            flex: 1;
+            min-width: 80px
+        }
+
+        .qa {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px
+        }
+
+        .inv-prev {
+            background: #fff;
+            color: #111;
+            border-radius: var(--r);
+            padding: 18px;
+            font-size: 13px;
+            overflow-x: auto
+        }
+
+        @media(max-width:1200px) {
+            :root {
+                --sw: 236px
+            }
+        }
+
+        @media(max-width:900px) {
+            .d-main {
+                margin-left: 0
+            }
+        }
+
+        @media(max-width:640px) {
+            .sg {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .sv {
+                font-size: 18px
+            }
+
+            .sh {
+                flex-direction: column;
+                align-items: stretch
+            }
+
+            .cg,
+            .sg2 {
+                grid-template-columns: 1fr
+            }
+
+            .qa .btn {
+                flex: 1
+            }
+        }
+
+        @media(max-width:480px) {
+            .card {
+                padding: 12px
+            }
+
+            .mfoot {
+                flex-direction: column-reverse
+            }
+
+            .mfoot .btn {
+                width: 100%
+            }
+
+            .f2c {
+                grid-template-columns: 1fr
+            }
+
+            .hdr-add {
+                display: none
+            }
+        }
+
+        @media(hover:none) and (pointer:coarse) {
+            .btn {
+                min-height: 38px
+            }
+
+            .bsm {
+                min-height: 32px
+            }
+
+            .ni {
+                min-height: 40px
+            }
+
+            .fg input,
+            .fg select,
+            .orow input,
+            .f input,
+            .f select,
+            .f textarea,
+            .fb input,
+            .fb select {
+                font-size: 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="orb"></div>
+    <div class="sticker" id="sticker">✅ Account created!</div>
+    <div id="tc"></div>
+
+    <!-- LOGIN SCREEN THEME PILL -->
+    <div class="tp-fixed" id="login-tp" style="display:flex">
+        <button id="l-dark" onclick="setTheme('dark')">🌙</button>
+        <button id="l-light" onclick="setTheme('light')">☀️</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         LOGIN SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen active" id="screen-login">
+        <div class="login-card">
+            <div class="lc-tabs">
+                <button class="lc-tab on" id="ltab-login" onclick="showLTab('login')">🔑 Login</button>
+                <button class="lc-tab" id="ltab-create" onclick="showLTab('create')">➕ Create Account</button>
+            </div>
+
+            <!-- LOGIN PANEL -->
+            <div class="lc-body" id="lpanel-login">
+                <div class="logo">ALT<em>MEDIIA</em></div>
+                <div class="lsub" id="login-sub">Admin Panel · Select your role</div>
+                <div class="rtabs">
+                    <button class="rtab on" id="r-super" onclick="setRole('super',this)"><span class="rdot"
+                            style="background:var(--ac)"></span>🔑 Super Admin</button>
+                    <button class="rtab" id="r-sub" onclick="setRole('sub',this)"><span class="rdot"
+                            style="background:var(--pur)"></span>👤 Sub Admin</button>
+                </div>
+                <div class="astrip" id="l-astrip"></div>
+                <div class="fg"><label>Email</label><input type="email" id="l-em" placeholder="Enter admin email"
+                        autocomplete="username">
+                    <div class="err" id="l-em-e">Enter a valid email</div>
+                </div>
+                <div class="fg"><label>Password</label>
+                    <div class="pw-wrap"><input type="password" id="l-pw" placeholder="••••••••"
+                            autocomplete="current-password"><button class="pw-eye" onclick="togglePw('l-pw',this)"
+                            type="button">👁</button></div>
+                    <div class="err" id="l-pw-e">Invalid credentials</div>
+                </div>
+                <div class="fg"><label>OTP (6-digit)</label>
+                    <div class="orow" id="l-otprow"></div>
+                    <div class="err" id="l-otp-e">Incorrect OTP</div>
+                </div>
+                <button class="lbtn blue" id="l-btn" onclick="doLogin()">Sign In as Super Admin</button>
+                <div class="hint-row"><span>Test →</span><code id="hint-txt"></code><button
+                        onclick="autofill()">Fill</button></div>
+            </div>
+
+            <!-- CREATE ACCOUNT PANEL -->
+            <div class="lc-body" id="lpanel-create" style="display:none">
+                <div class="logo">ALT<em>MEDIIA</em></div>
+                <div class="lsub">Create a new admin account</div>
+                <div class="fg"><label>Account Type</label><select id="c-type" onchange="updateCType()">
+                        <option value="super">Super Admin – Full Access</option>
+                        <option value="sub">Sub Admin – Orders, KYC, Services</option>
+                    </select></div>
+                <div class="astrip" id="c-astrip"></div>
+                <div class="fr">
+                    <div class="fg"><label>Full Name *</label><input type="text" id="c-name" placeholder="Ravi Sharma">
+                        <div class="err" id="c-name-e">Required</div>
+                    </div>
+                    <div class="fg"><label>Mobile *</label><input type="tel" id="c-mob" placeholder="+91 9876543210">
+                        <div class="err" id="c-mob-e">Min 10 digits</div>
+                    </div>
+                </div>
+                <div class="fg"><label>Email *</label><input type="email" id="c-em" placeholder="admin@company.com">
+                    <div class="err" id="c-em-e">Valid email required</div>
+                </div>
+                <div class="fg"><label>Password *</label>
+                    <div class="pw-wrap"><input type="password" id="c-pw" placeholder="Min 8 characters"><button
+                            class="pw-eye" onclick="togglePw('c-pw',this)" type="button">👁</button></div>
+                    <div class="err" id="c-pw-e">Min 8 characters</div>
+                </div>
+                <div class="fg"><label>Confirm Password *</label>
+                    <div class="pw-wrap"><input type="password" id="c-pw2" placeholder="Re-enter password"><button
+                            class="pw-eye" onclick="togglePw('c-pw2',this)" type="button">👁</button></div>
+                    <div class="err" id="c-pw2-e">Passwords don't match</div>
+                </div>
+                <div class="fg"><label>Set OTP (6-digit) *</label>
+                    <div class="orow" id="c-otprow"></div>
+                    <div class="err" id="c-otp-e">Enter all 6 digits</div>
+                </div>
+                <button class="lbtn grn" id="c-btn" onclick="createAccount()">✅ Create Account</button>
+                <div class="divider"><span>already have an account?</span></div>
+                <button class="lbtn ghost" onclick="showLTab('login')" style="margin-top:0">← Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         DASHBOARD SCREEN
+    ══════════════════════════════════════ -->
+    <div class="screen" id="screen-dash">
+
+        <!-- LOGOUT MODAL -->
+        <div class="lo-ov" id="lo-ov">
+            <div class="lo-card">
+                <span class="lo-wave">👋</span>
+                <div class="lo-pill">
+                    <div class="lo-av" id="lo-av">SA</div><span class="lo-uname" id="lo-uname">Admin</span>
+                </div>
+                <div class="lo-title">Sign Out?</div>
+                <div class="lo-sub">Are you sure you want to log out of your<br><strong>Altmediia</strong> account?
+                </div>
+                <div class="lo-btns">
+                    <button class="lo-yes" onclick="confirmLogout()">Yes, Logout</button>
+                    <button class="lo-no" onclick="closeLo()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ SWITCH USER OVERLAY (in-page login) ══ -->
+        <div class="swl-ov" id="swl-ov">
+            <div class="swl-card">
+                <div class="swl-header">
+                    <div class="swl-title" id="swl-title">🔄 Switch to Super Admin</div>
+                    <button class="swl-close" onclick="closeSwitchLogin()">✕</button>
+                </div>
+                <div class="swl-body">
+                    <div class="swl-role-strip" id="swl-role-strip">
+                        <span class="swl-role-icon">🔑</span>
+                        <span class="swl-role-name" id="swl-role-name">Super Admin</span>
+                        <span class="swl-role-desc" id="swl-role-desc">Full Access</span>
+                    </div>
+                    <div class="fg"><label>Email</label>
+                        <input type="email" id="swl-em" placeholder="Enter email" autocomplete="username">
+                        <div class="err" id="swl-em-e">Enter a valid email</div>
+                    </div>
+                    <div class="fg"><label>Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="swl-pw" placeholder="••••••••" autocomplete="current-password">
+                            <button class="pw-eye" onclick="togglePw('swl-pw',this)" type="button">👁</button>
+                        </div>
+                        <div class="err" id="swl-pw-e">Invalid credentials</div>
+                    </div>
+                    <div class="fg"><label>OTP (6-digit)</label>
+                        <div class="orow" id="swl-otprow"></div>
+                        <div class="err" id="swl-otp-e">Incorrect OTP</div>
+                    </div>
+                    <div class="hint-row" style="margin-bottom:12px"><span>Test →</span><code
+                            id="swl-hint-txt"></code><button onclick="swlAutofill()">Fill</button></div>
+                    <button class="lbtn blue" id="swl-btn" onclick="doSwitchLogin()">Sign In</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="sb" id="sb">
+            <div class="sbhead">
+                <div class="sblogo">
+                    <div class="lt">ALT<em>MEDIIA</em></div>
+                    <div class="rb rb-s" id="role-badge">SUPER ADMIN</div>
+                </div>
+                <button class="sb-x" onclick="closeSB()">✕</button>
+            </div>
+            <nav class="sbnav" id="sbnav"></nav>
+            <div class="sbfoot">
+                <div class="sbfoot-u">
+                    <div class="avt avt-s" id="d-avt">SA</div>
+                    <div style="min-width:0;flex:1">
+                        <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                            id="d-name">Super Admin</div>
+                        <div style="font-size:11px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                            id="d-email">admin@altmediia.com</div>
+                    </div>
+                </div>
+                <div class="sbfoot-btns">
+                    <button class="sfb" id="settings-btn" onclick="navTo('settings')">⚙️ Settings</button>
+                    <button class="sfb lo" onclick="openLo()">⏻ Logout</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="d-main">
+            <header class="hdr">
+                <button class="mbtn" onclick="openSB()">☰</button>
+                <div class="htitle" id="page-title">Dashboard</div>
+                <div class="hsrch"><span style="color:var(--tx3)">🔍</span><input type="text" placeholder="Search…"
+                        oninput="globalSearch(this.value)"></div>
+                <div class="hacts">
+                    <div class="nbell" onclick="navTo('notifs')">🔔<span class="ndot"></span></div>
+
+                    <!-- ── SWITCH USER WITH DROPDOWN ── -->
+                    <div class="sw-wrap" id="sw-wrap">
+                        <button class="sw-btn" onclick="toggleSwDD(event)">
+                            <span class="sw-dot"></span>
+                            <span id="sw-label">Switch User</span>
+                            <span class="sw-chevron">▾</span>
+                        </button>
+                        <div class="sw-dropdown" id="sw-dropdown">
+                            <!-- Active Role -->
+                            <div class="sw-dd-head">
+                                <div class="sw-dd-label">Currently Active</div>
+                                <div class="sw-dd-active" id="sw-active-role">
+                                    <div>
+                                        <div class="sw-dd-active-name" id="sw-active-name">Super Admin</div>
+                                        <div class="sw-dd-active-email" id="sw-active-email">admin@altmediia.com</div>
+                                    </div>
+                                    <span class="sw-dd-active-badge" id="sw-active-badge">SUPER</span>
+                                </div>
+                            </div>
+                            <!-- Switch To Options -->
+                            <div class="sw-dd-section">
+                                <div class="sw-dd-section-label">Switch To</div>
+                                <div class="sw-role-opt" id="sw-opt-super" onclick="openSwitchLogin('super')">
+                                    <div class="sw-role-icon super">🔑</div>
+                                    <div class="sw-role-info">
+                                        <div class="sw-role-name">Super Admin</div>
+                                        <div class="sw-role-desc">Full access · All modules</div>
+                                    </div>
+                                    <span class="sw-role-arrow">›</span>
+                                </div>
+                                <div class="sw-role-opt" id="sw-opt-sub" onclick="openSwitchLogin('sub')">
+                                    <div class="sw-role-icon sub">👤</div>
+                                    <div class="sw-role-info">
+                                        <div class="sw-role-name">Sub Admin</div>
+                                        <div class="sw-role-desc">Orders · KYC · Services</div>
+                                    </div>
+                                    <span class="sw-role-arrow">›</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-tp">
+                        <button id="d-dark" onclick="setTheme('dark')">🌙</button>
+                        <button id="d-light" onclick="setTheme('light')">☀️</button>
+                    </div>
+                    <button class="btn bp bsm hdr-add" id="hdr-add" onclick="openModal('mo-user')">+ Add User</button>
+                </div>
+            </header>
+            <div class="dcnt">
+                <div class="rbanner" id="rbanner">🔒 <strong>Sub Admin Mode</strong> — Access: Orders, KYC, Services
+                    only.</div>
+
+                <!-- DASHBOARD PAGE -->
+                <div class="pg active" id="pg-dashboard">
+                    <div class="sg" id="d-stats"></div>
+                    <div class="qa" id="d-qa"></div>
+                    <div class="cg">
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">📈 Weekly Orders</div><span class="bdg bg-g">+12%</span>
+                            </div>
+                            <div class="chrt" id="bar-chart"></div>
+                            <div style="display:flex;justify-content:space-evenly;margin-top:5px">
+                                <span style="font-size:10px;color:var(--tx3)">Mon</span><span
+                                    style="font-size:10px;color:var(--tx3)">Tue</span><span
+                                    style="font-size:10px;color:var(--tx3)">Wed</span><span
+                                    style="font-size:10px;color:var(--tx3)">Thu</span><span
+                                    style="font-size:10px;color:var(--tx3)">Fri</span><span
+                                    style="font-size:10px;color:var(--tx3)">Sat</span><span
+                                    style="font-size:10px;color:var(--tx3)">Sun</span>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">🔄 Flow</div><span class="bdg bg-g">Live</span>
+                            </div>
+                            <div class="flow">
+                                <div class="fstep">
+                                    <div class="fnum">1</div>
+                                    <div>
+                                        <div class="ft">Order Placed</div>
+                                        <div class="fs">Payment verified</div>
+                                    </div>
+                                </div>
+                                <div class="fstep">
+                                    <div class="fnum">2</div>
+                                    <div>
+                                        <div class="ft">Invoice Generated</div>
+                                        <div class="fs">Auto PDF created</div>
+                                    </div>
+                                </div>
+                                <div class="fstep">
+                                    <div class="fnum">3</div>
+                                    <div>
+                                        <div class="ft">Client Notified</div>
+                                        <div class="fs">Email + WhatsApp</div>
+                                    </div>
+                                </div>
+                                <div class="fstep">
+                                    <div class="fnum">4</div>
+                                    <div>
+                                        <div class="ft">Income Unlocked</div>
+                                        <div class="fs">Commissions released</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">📊 Order Status</div>
+                            </div>
+                            <div id="ord-prog"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">🕐 Activity</div>
+                            </div>
+                            <div class="tl" id="activity"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USERS -->
+                <div class="pg" id="pg-users">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">User Management</div>
+                            <div class="ssub" id="usr-ct">0 users</div>
+                        </div>
+                        <div class="shact"><button class="btn bg bsm" onclick="exportCSV('users')">📥
+                                Export</button><button class="btn bp bsm" onclick="openModal('mo-user')">+ Add
+                                User</button></div>
+                    </div>
+                    <div class="fb"><input type="text" id="usr-s" placeholder="🔍 Name, email…"
+                            oninput="renderUsers()"><select id="usr-kf" onchange="renderUsers()">
+                            <option value="">All KYC</option>
+                            <option>Approved</option>
+                            <option>Pending</option>
+                            <option>Rejected</option>
+                        </select><select id="usr-sf" onchange="renderUsers()">
+                            <option value="">All Status</option>
+                            <option>Active</option>
+                            <option>Frozen</option>
+                        </select></div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Ref</th>
+                                    <th>KYC</th>
+                                    <th>Status</th>
+                                    <th>Orders</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-users"></tbody>
+                        </table>
+                    </div>
+                    <div class="pag" id="pag-users"></div>
+                </div>
+
+                <!-- KYC -->
+                <div class="pg" id="pg-kyc">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">KYC Management</div>
+                        </div>
+                    </div>
+                    <div class="kr" id="kyc-kpi"></div>
+                    <div class="tabs"><button class="tb active" onclick="setKycTab('Pending',this)">⏳
+                            Pending</button><button class="tb" onclick="setKycTab('Approved',this)">✅
+                            Approved</button><button class="tb" onclick="setKycTab('Rejected',this)">❌ Rejected</button>
+                    </div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Doc</th>
+                                    <th>Bank/UPI</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-kyc"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ORDERS -->
+                <div class="pg" id="pg-orders">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Orders</div>
+                            <div class="ssub" id="ord-ct">0 orders</div>
+                        </div>
+                        <div class="shact"><button class="btn bg bsm" onclick="exportCSV('orders')">📥
+                                Export</button><button class="btn bp bsm"
+                                onclick="prepOrderModal();openModal('mo-order')">+ New Order</button></div>
+                    </div>
+                    <div class="fb"><input type="text" id="ord-s" placeholder="🔍 Order ID, user…"
+                            oninput="renderOrders()"><select id="ord-sf" onchange="renderOrders()">
+                            <option value="">All Status</option>
+                            <option>Pending</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                            <option>Cancelled</option>
+                        </select></div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Service</th>
+                                    <th>Qty</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-orders"></tbody>
+                        </table>
+                    </div>
+                    <div class="pag" id="pag-orders"></div>
+                </div>
+
+                <!-- SERVICES -->
+                <div class="pg" id="pg-services">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Services</div>
+                            <div class="ssub" id="svc-ct">0 services</div>
+                        </div><button class="btn bp bsm" onclick="openModal('mo-svc')">+ Add Service</button>
+                    </div>
+                    <div class="fb"><input type="text" id="svc-s" placeholder="🔍 Service name…"
+                            oninput="renderServices()"><select id="svc-cf" onchange="renderServices()">
+                            <option value="">All Categories</option>
+                            <option>Social Media</option>
+                            <option>SEO</option>
+                            <option>Content</option>
+                            <option>Ads</option>
+                            <option>Design</option>
+                        </select></div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Min/Max</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-svc"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PAYMENTS -->
+                <div class="pg" id="pg-payments">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Payments</div>
+                        </div>
+                    </div>
+                    <div class="alert a-danger">⚠️ Fake payment → account freeze. Repeat → permanent block.</div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>User</th>
+                                    <th>UPI</th>
+                                    <th>Txn</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-pay"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- INCOME -->
+                <div class="pg" id="pg-income">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Income & Commission</div>
+                        </div>
+                    </div>
+                    <div class="kr" id="inc-kpi"></div>
+                    <div class="sg2">
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">💸 Structure</div>
+                            </div>
+                            <div class="lvl">
+                                <div class="lr">
+                                    <div class="ln">R</div>
+                                    <div class="li">
+                                        <div class="lt2">Referral</div>
+                                    </div>
+                                    <div class="lpct" id="ref-pct">15%</div>
+                                </div>
+                                <div class="lr">
+                                    <div class="ln">L1</div>
+                                    <div class="li">
+                                        <div class="lt2">Level 1</div>
+                                    </div>
+                                    <div class="lpct">1%</div>
+                                </div>
+                                <div class="lr">
+                                    <div class="ln">L2</div>
+                                    <div class="li">
+                                        <div class="lt2">Level 2</div>
+                                    </div>
+                                    <div class="lpct">1%</div>
+                                </div>
+                                <div class="lr">
+                                    <div class="ln">L3</div>
+                                    <div class="li">
+                                        <div class="lt2">Level 3</div>
+                                    </div>
+                                    <div class="lpct">1%</div>
+                                </div>
+                                <div class="lr">
+                                    <div class="ln">L4</div>
+                                    <div class="li">
+                                        <div class="lt2">Level 4</div>
+                                    </div>
+                                    <div class="lpct">1%</div>
+                                </div>
+                                <div class="lr">
+                                    <div class="ln">L5</div>
+                                    <div class="li">
+                                        <div class="lt2">Level 5</div>
+                                    </div>
+                                    <div class="lpct">1%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">📋 Ledger</div>
+                            </div>
+                            <div class="tw" style="border:none">
+                                <table class="dt">
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tb-inc"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WITHDRAWALS -->
+                <div class="pg" id="pg-withdrawals">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Withdrawals</div>
+                        </div><button class="btn bg bsm" onclick="exportCSV('wd')">📥 Export</button>
+                    </div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Bank/UPI</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-wd"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REFUNDS -->
+                <div class="pg" id="pg-refunds">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Refunds</div>
+                            <div class="ssub">Max 60%</div>
+                        </div>
+                    </div>
+                    <div class="alert a-warn">⚠️ Max refund = 60% of paid amount.</div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>User</th>
+                                    <th>Paid</th>
+                                    <th>Req</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-ref"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CLIENTS -->
+                <div class="pg" id="pg-clients">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Client CRM</div>
+                        </div><button class="btn bg bsm" onclick="exportCSV('clients')">📥 Export</button>
+                    </div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Mobile</th>
+                                    <th>Orders</th>
+                                    <th>Total</th>
+                                    <th>Tag</th>
+                                    <th>Last Order</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-cli"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUPPORT -->
+                <div class="pg" id="pg-support">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Support Tickets</div>
+                            <div class="ssub" id="sup-ct"></div>
+                        </div>
+                    </div>
+                    <div class="fb"><input type="text" id="sup-s" placeholder="🔍 Ticket, user…"
+                            oninput="renderSupport()"><select id="sup-sf" onchange="renderSupport()">
+                            <option value="">All Status</option>
+                            <option>Open</option>
+                            <option>In Progress</option>
+                            <option>Resolved</option>
+                            <option>Closed</option>
+                        </select></div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Ticket</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-sup"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <div class="pg" id="pg-notifs">
+                    <div class="sh">
+                        <div class="stitle">Notifications</div><button class="btn bg bsm" onclick="markAllRead()">Mark
+                            All Read</button>
+                    </div>
+                    <div class="cg">
+                        <div class="card">
+                            <div id="notif-list"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">📢 Announce</div>
+                            </div>
+                            <div class="f"><label>Title *</label><input type="text" id="ann-t" placeholder="Title…">
+                            </div>
+                            <div class="f"><label>Message *</label><textarea id="ann-m"
+                                    placeholder="Message…"></textarea></div>
+                            <div class="f"><label>Send To</label><select id="ann-to">
+                                    <option>All Users</option>
+                                    <option>Active Users</option>
+                                    <option>KYC Approved</option>
+                                </select></div>
+                            <button class="btn bp" onclick="sendAnn()">📢 Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOGS -->
+                <div class="pg" id="pg-logs">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Audit Logs</div>
+                        </div>
+                        <div class="shact"><button class="btn bg bsm" onclick="exportCSV('logs')">📥
+                                Export</button><button class="btn bd bsm"
+                                onclick="if(confirm('Clear?')){DB.logs=[];renderLogs();toast('Cleared','warn')}">🗑</button>
+                        </div>
+                    </div>
+                    <div class="fb"><input type="text" id="log-s" placeholder="🔍 Search…" oninput="renderLogs()"></div>
+                    <div class="tw">
+                        <table class="dt">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Actor</th>
+                                    <th>Action</th>
+                                    <th>Target</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-logs"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div class="pg" id="pg-settings">
+                    <div class="sh">
+                        <div>
+                            <div class="stitle">Settings</div>
+                        </div>
+                    </div>
+                    <div class="sg2">
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">💰 Commission</div>
+                            </div>
+                            <div class="f"><label>Referral %</label><input type="number" id="s-ref" value="15"></div>
+                            <div class="f"><label>Min Withdrawal (₹)</label><input type="number" id="s-mw" value="500">
+                            </div>
+                            <div class="f"><label>Max Refund %</label><input type="number" id="s-mr" value="60"></div>
+                            <button class="btn bp" onclick="saveCom()">💾 Save</button>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">🔧 Toggles</div>
+                            </div>
+                            <div id="toggles-list"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">🏢 Company Info</div>
+                            </div>
+                            <div class="f"><label>Name</label><input type="text" id="s-cn" value="ALTMEDIIA"></div>
+                            <div class="f"><label>Phone</label><input type="tel" id="s-cp" value="+91 98765 43210">
+                            </div>
+                            <div class="f"><label>Email</label><input type="email" id="s-ce"
+                                    value="support@altmediia.com"></div>
+                            <button class="btn bp" onclick="saveCo()">💾 Save</button>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <div class="ctitle">👤 Admins</div><button class="btn bg bsm"
+                                    onclick="openModal('mo-admin')">+ Add</button>
+                            </div>
+                            <div id="admin-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="mo" id="mo-user">
+        <div class="md">
+            <div class="mtitle"><span id="mu-ttl">Add User</span><button class="mclose"
+                    onclick="closeModal('mo-user')">✕</button></div>
+            <input type="hidden" id="mu-idx">
+            <div class="f2c">
+                <div class="f"><label>Name *</label><input type="text" id="mu-n" placeholder="Rahul Sharma">
+                    <div class="ferr" id="mu-ne">Required</div>
+                </div>
+                <div class="f"><label>Mobile *</label><input type="tel" id="mu-m" placeholder="+91 9876543210">
+                    <div class="ferr" id="mu-me">Required</div>
+                </div>
+            </div>
+            <div class="f"><label>Email *</label><input type="email" id="mu-e">
+                <div class="ferr" id="mu-ee">Valid email</div>
+            </div>
+            <div class="f2c">
+                <div class="f"><label>Referral</label><input type="text" id="mu-r"></div>
+                <div class="f"><label>Role</label><select id="mu-rl">
+                        <option>User</option>
+                        <option>Agent</option>
+                    </select></div>
+            </div>
+            <div class="f2c">
+                <div class="f"><label>KYC</label><select id="mu-k">
+                        <option>Pending</option>
+                        <option>Approved</option>
+                        <option>Rejected</option>
+                    </select></div>
+                <div class="f"><label>Status</label><select id="mu-s">
+                        <option>Active</option>
+                        <option>Frozen</option>
+                    </select></div>
+            </div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-user')">Cancel</button><button
+                    class="btn bp" onclick="saveUser()">Save</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-svc">
+        <div class="md">
+            <div class="mtitle"><span id="ms-ttl">Add Service</span><button class="mclose"
+                    onclick="closeModal('mo-svc')">✕</button></div>
+            <input type="hidden" id="ms-idx">
+            <div class="f"><label>Name *</label><input type="text" id="ms-n">
+                <div class="ferr" id="ms-ne">Required</div>
+            </div>
+            <div class="f2c">
+                <div class="f"><label>Category</label><select id="ms-c">
+                        <option>Social Media</option>
+                        <option>SEO</option>
+                        <option>Content</option>
+                        <option>Ads</option>
+                        <option>Design</option>
+                    </select></div>
+                <div class="f"><label>Price (₹) *</label><input type="number" id="ms-p">
+                    <div class="ferr" id="ms-pe">Required</div>
+                </div>
+            </div>
+            <div class="f2c">
+                <div class="f"><label>Min</label><input type="number" id="ms-mn" value="1"></div>
+                <div class="f"><label>Max</label><input type="number" id="ms-mx" value="10"></div>
+            </div>
+            <div class="f"><label>Status</label><select id="ms-s">
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select></div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-svc')">Cancel</button><button
+                    class="btn bp" onclick="saveSvc()">Save</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-order">
+        <div class="md">
+            <div class="mtitle">New Order<button class="mclose" onclick="closeModal('mo-order')">✕</button></div>
+            <div class="f"><label>User *</label><select id="oo-u">
+                    <option value="">Select…</option>
+                </select>
+                <div class="ferr" id="oo-ue">Required</div>
+            </div>
+            <div class="f"><label>Service *</label><select id="oo-s" onchange="calcAmt()">
+                    <option value="">Select…</option>
+                </select>
+                <div class="ferr" id="oo-se">Required</div>
+            </div>
+            <div class="f2c">
+                <div class="f"><label>Qty</label><input type="number" id="oo-q" value="1" min="1" oninput="calcAmt()">
+                </div>
+                <div class="f"><label>Amount (₹)</label><input type="number" id="oo-a" readonly></div>
+            </div>
+            <div class="f"><label>Payment</label><select id="oo-p">
+                    <option>Pending</option>
+                    <option>Verified</option>
+                </select></div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-order')">Cancel</button><button
+                    class="btn bp" onclick="saveOrder()">Create</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-reject">
+        <div class="md" style="max-width:390px">
+            <div class="mtitle"><span id="rej-ttl">Reject</span><button class="mclose"
+                    onclick="closeModal('mo-reject')">✕</button></div>
+            <div class="f"><label>Reason *</label><textarea id="rej-r" placeholder="Reason…"
+                    style="min-height:76px"></textarea>
+                <div class="ferr" id="rej-re">Required</div>
+            </div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-reject')">Cancel</button><button
+                    class="btn bd" onclick="doReject()">Confirm</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-inv">
+        <div class="md wide">
+            <div class="mtitle">Invoice<button class="mclose" onclick="closeModal('mo-inv')">✕</button></div>
+            <div id="inv-body"></div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-inv')">Close</button><button
+                    class="btn bp" onclick="toast('Printing…','info')">🖨 Print</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-sup-reply">
+        <div class="md" style="max-width:440px">
+            <div class="mtitle">Reply<button class="mclose" onclick="closeModal('mo-sup-reply')">✕</button></div>
+            <div id="tkt-info"></div>
+            <div class="f" style="margin-top:9px"><label>Reply *</label><textarea id="sup-rep" placeholder="Type reply…"
+                    style="min-height:80px"></textarea>
+                <div class="ferr" id="sup-rep-e">Required</div>
+            </div>
+            <div class="f"><label>Update Status</label><select id="sup-ns">
+                    <option>In Progress</option>
+                    <option>Resolved</option>
+                    <option>Closed</option>
+                </select></div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-sup-reply')">Cancel</button><button
+                    class="btn bp" onclick="sendReply()">Send</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mo-admin">
+        <div class="md" style="max-width:420px">
+            <div class="mtitle">Add Sub Admin<button class="mclose" onclick="closeModal('mo-admin')">✕</button></div>
+            <div class="f2c">
+                <div class="f"><label>Name *</label><input type="text" id="sa-n">
+                    <div class="ferr" id="sa-ne">Required</div>
+                </div>
+                <div class="f"><label>Email *</label><input type="email" id="sa-e">
+                    <div class="ferr" id="sa-ee">Required</div>
+                </div>
+            </div>
+            <div class="f"><label>Permissions</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input
+                            type="checkbox" checked> Orders</label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input
+                            type="checkbox" checked> KYC</label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input
+                            type="checkbox" checked> Services</label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input
+                            type="checkbox"> Payments</label>
+                </div>
+            </div>
+            <div class="mfoot"><button class="btn bg" onclick="closeModal('mo-admin')">Cancel</button><button
+                    class="btn bp" onclick="saveAdmin()">Add</button></div>
+        </div>
+    </div>
+
+    <script>
+        // ══════════════════════════════════════════
+        //  ACCOUNTS
+        // ══════════════════════════════════════════
+        const DEFAULT_ACCOUNTS = [
+            { id: 'ADM001', name: 'Super Admin', email: 'admin@altmediia.com', pass: 'Admin@123', otp: '123456', role: 'Super Admin' },
+            { id: 'ADM002', name: 'Rohan Mehta', email: 'subadmin@altmediia.com', pass: 'Sub@123', otp: '654321', role: 'Sub Admin' }
+        ];
+        function getAccounts() { try { return JSON.parse(localStorage.getItem('alt-accs') || 'null') || DEFAULT_ACCOUNTS; } catch (e) { return DEFAULT_ACCOUNTS; } }
+        function saveAccounts(a) { try { localStorage.setItem('alt-accs', JSON.stringify(a)); } catch (e) { } }
+
+        let SESSION = null;
+        const SUB_PAGES = ['dashboard', 'orders', 'kyc', 'services'];
+        const ACCESS_HTML = {
+            super: `<span class="albl">Full</span><span class="ap ap-b">⊞ Dashboard</span><span class="ap ap-b">👥 Users</span><span class="ap ap-b">🪪 KYC</span><span class="ap ap-b">📋 Orders</span><span class="ap ap-b">🧩 Services</span><span class="ap ap-b">💳 Finance</span><span class="ap ap-b">⚙️ Settings</span>`,
+            sub: `<span class="albl">Access</span><span class="ap ap-g">📋 Orders</span><span class="ap ap-g">🪪 KYC</span><span class="ap ap-g">🧩 Services</span><span class="ap ap-l">🔒 Finance</span><span class="ap ap-l">🔒 Users</span><span class="ap ap-l">🔒 Settings</span>`
+        };
+
+        // ══════════════════════════════════════════
+        //  SCREEN
+        // ══════════════════════════════════════════
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            document.getElementById('login-tp').style.display = id === 'login' ? 'flex' : 'none';
+        }
+
+        // ══════════════════════════════════════════
+        //  THEME
+        // ══════════════════════════════════════════
+        function setTheme(t) {
+            t === 'light' ? document.documentElement.setAttribute('data-theme', 'light') : document.documentElement.removeAttribute('data-theme');
+            try { localStorage.setItem('alt-theme', t); } catch (e) { }
+            ['l-dark', 'l-light', 'd-dark', 'd-light'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('on', (id.includes('dark') && t === 'dark') || (id.includes('light') && t === 'light'));
+            });
+        }
+        (function () { try { const t = localStorage.getItem('alt-theme') || 'dark'; if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) { } })();
+
+        // ══════════════════════════════════════════
+        //  LOGIN
+        // ══════════════════════════════════════════
+        let loginRole = 'super';
+        function showLTab(tab) {
+            document.getElementById('lpanel-login').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('lpanel-create').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('ltab-login').classList.toggle('on', tab === 'login');
+            document.getElementById('ltab-create').classList.toggle('on', tab === 'create');
+        }
+        function setRole(r, btn) {
+            loginRole = r;
+            document.querySelectorAll('.rtab').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            const lbtn = document.getElementById('l-btn');
+            lbtn.className = 'lbtn ' + (r === 'super' ? 'blue' : 'purp');
+            lbtn.textContent = r === 'super' ? 'Sign In as Super Admin' : 'Sign In as Sub Admin';
+            document.getElementById('l-em').value = '';
+            document.getElementById('l-pw').value = '';
+            clearOTP('l-otprow');
+            ['l-em-e', 'l-pw-e', 'l-otp-e'].forEach(id => document.getElementById(id).style.display = 'none');
+            renderLAccess();
+            updateHint();
+        }
+        function renderLAccess() { document.getElementById('l-astrip').innerHTML = ACCESS_HTML[loginRole]; }
+        function updateHint() {
+            const accs = getAccounts();
+            const m = accs.find(a => loginRole === 'super' ? a.role === 'Super Admin' : a.role === 'Sub Admin');
+            document.getElementById('hint-txt').textContent = m ? `${m.email} / ${m.pass} / OTP: ${m.otp}` : 'No account';
+        }
+        function autofill() {
+            const accs = getAccounts();
+            const m = accs.find(a => loginRole === 'super' ? a.role === 'Super Admin' : a.role === 'Sub Admin');
+            if (!m) return;
+            document.getElementById('l-em').value = m.email;
+            document.getElementById('l-pw').value = m.pass;
+            m.otp.split('').forEach((d, i) => { const inputs = document.querySelectorAll('#l-otprow input'); if (inputs[i]) inputs[i].value = d; });
+        }
+        function doLogin() {
+            ['l-em-e', 'l-pw-e', 'l-otp-e'].forEach(id => document.getElementById(id).style.display = 'none');
+            const email = document.getElementById('l-em').value.trim().toLowerCase();
+            const pass = document.getElementById('l-pw').value;
+            const otp = getOTP('l-otprow');
+            let ok = true;
+            if (!email || !email.includes('@')) { document.getElementById('l-em-e').style.display = 'block'; ok = false; }
+            if (!pass) { document.getElementById('l-pw-e').textContent = 'Password required'; document.getElementById('l-pw-e').style.display = 'block'; ok = false; }
+            if (!ok) return;
+            const accs = getAccounts();
+            const acc = accs.find(a => a.email.toLowerCase() === email && a.pass === pass);
+            if (!acc) { document.getElementById('l-pw-e').textContent = 'Invalid email or password'; document.getElementById('l-pw-e').style.display = 'block'; return; }
+            const expectedRole = loginRole === 'super' ? 'Super Admin' : 'Sub Admin';
+            if (acc.role !== expectedRole) { document.getElementById('l-pw-e').textContent = `These credentials belong to a ${acc.role}. Select the correct role.`; document.getElementById('l-pw-e').style.display = 'block'; return; }
+            if (otp !== acc.otp) { document.getElementById('l-otp-e').style.display = 'block'; return; }
+            const btn = document.getElementById('l-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spin">⟳</span> Authenticating…';
+            setTimeout(() => {
+                btn.disabled = false; btn.textContent = loginRole === 'super' ? 'Sign In as Super Admin' : 'Sign In as Sub Admin';
+                SESSION = { id: acc.id, name: acc.name, email: acc.email, role: acc.role };
+                initDashboard();
+                showScreen('dash');
+            }, 900);
+        }
+
+        // ══════════════════════════════════════════
+        //  CREATE ACCOUNT
+        // ══════════════════════════════════════════
+        function updateCType() { const t = document.getElementById('c-type').value; document.getElementById('c-astrip').innerHTML = ACCESS_HTML[t]; }
+        function createAccount() {
+            ['c-name-e', 'c-mob-e', 'c-em-e', 'c-pw-e', 'c-pw2-e', 'c-otp-e'].forEach(id => document.getElementById(id).style.display = 'none');
+            const name = document.getElementById('c-name').value.trim();
+            const mob = document.getElementById('c-mob').value.trim();
+            const em = document.getElementById('c-em').value.trim().toLowerCase();
+            const pw = document.getElementById('c-pw').value;
+            const pw2 = document.getElementById('c-pw2').value;
+            const otp = getOTP('c-otprow');
+            const type = document.getElementById('c-type').value;
+            let ok = true;
+            if (!name) { document.getElementById('c-name-e').style.display = 'block'; ok = false; }
+            if (!mob || mob.replace(/\D/g, '').length < 10) { document.getElementById('c-mob-e').style.display = 'block'; ok = false; }
+            if (!em || !em.includes('@')) { document.getElementById('c-em-e').style.display = 'block'; ok = false; }
+            if (!pw || pw.length < 8) { document.getElementById('c-pw-e').style.display = 'block'; ok = false; }
+            if (pw !== pw2) { document.getElementById('c-pw2-e').style.display = 'block'; ok = false; }
+            if (otp.length < 6) { document.getElementById('c-otp-e').style.display = 'block'; ok = false; }
+            if (!ok) return;
+            const accs = getAccounts();
+            if (accs.find(a => a.email.toLowerCase() === em)) { document.getElementById('c-em-e').textContent = 'Email already registered'; document.getElementById('c-em-e').style.display = 'block'; return; }
+            const btn = document.getElementById('c-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spin">⟳</span> Creating…';
+            setTimeout(() => {
+                accs.push({ id: 'ADM' + String(accs.length + 1).padStart(3, '0'), name, email: em, pass: pw, otp, role: type === 'super' ? 'Super Admin' : 'Sub Admin' });
+                saveAccounts(accs);
+                btn.disabled = false; btn.innerHTML = '✅ Create Account';
+                ['c-name', 'c-mob', 'c-em', 'c-pw', 'c-pw2'].forEach(id => document.getElementById(id).value = '');
+                clearOTP('c-otprow');
+                const sk = document.getElementById('sticker');
+                sk.textContent = `✅ "${name}" (${type === 'super' ? 'Super Admin' : 'Sub Admin'}) created!`;
+                sk.classList.add('show');
+                setTimeout(() => sk.classList.remove('show'), 3200);
+                setTimeout(() => showLTab('login'), 1000);
+                updateHint();
+            }, 800);
+        }
+
+        // ══════════════════════════════════════════
+        //  OTP HELPERS
+        // ══════════════════════════════════════════
+        function buildOTPRow(rowId) {
+            const row = document.getElementById(rowId);
+            row.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const inp = document.createElement('input');
+                inp.type = 'text'; inp.maxLength = 1; inp.inputMode = 'numeric';
+                inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); if (inp.value && inp.nextElementSibling) inp.nextElementSibling.focus(); });
+                inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && inp.previousElementSibling) inp.previousElementSibling.focus(); });
+                inp.addEventListener('paste', e => { e.preventDefault(); const p = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, ''); p.split('').forEach((d, j) => { const all = row.querySelectorAll('input'); if (all[i + j]) all[i + j].value = d; }); });
+                row.appendChild(inp);
+            }
+        }
+        function clearOTP(rowId) { document.getElementById(rowId).querySelectorAll('input').forEach(el => el.value = ''); }
+        function getOTP(rowId) { return Array.from(document.getElementById(rowId).querySelectorAll('input')).map(el => el.value).join(''); }
+        function togglePw(id, btn) { const inp = document.getElementById(id); inp.type = inp.type === 'password' ? 'text' : 'password'; btn.textContent = inp.type === 'password' ? '👁' : '🙈'; }
+
+        // ══════════════════════════════════════════
+        //  SWITCH USER DROPDOWN LOGIC
+        // ══════════════════════════════════════════
+        let swTargetRole = null;
+
+        function toggleSwDD(e) {
+            e.stopPropagation();
+            const wrap = document.getElementById('sw-wrap');
+            const isOpen = wrap.classList.contains('open');
+            // close any open dropdowns first
+            wrap.classList.toggle('open', !isOpen);
+            // update active display
+            if (!isOpen) updateSwDropdown();
+        }
+
+        function updateSwDropdown() {
+            if (!SESSION) return;
+            const isSup = SESSION.role === 'Super Admin';
+            document.getElementById('sw-active-name').textContent = SESSION.name;
+            document.getElementById('sw-active-email').textContent = SESSION.email;
+            document.getElementById('sw-active-badge').textContent = isSup ? 'SUPER' : 'SUB';
+            document.getElementById('sw-active-badge').style.background = isSup ? 'var(--ac)' : 'var(--pur)';
+            // grey out current role option
+            document.getElementById('sw-opt-super').classList.toggle('is-current', isSup);
+            document.getElementById('sw-opt-sub').classList.toggle('is-current', !isSup);
+        }
+
+        function closeSwDD() { document.getElementById('sw-wrap').classList.remove('open'); }
+
+        // Click outside closes dropdown
+        document.addEventListener('click', e => {
+            const wrap = document.getElementById('sw-wrap');
+            if (wrap && !wrap.contains(e.target)) closeSwDD();
+        });
+
+        // ══════════════════════════════════════════
+        //  SWITCH LOGIN OVERLAY
+        // ══════════════════════════════════════════
+        function openSwitchLogin(role) {
+            closeSwDD();
+            swTargetRole = role;
+            const isSup = role === 'super';
+            // Update overlay UI
+            document.getElementById('swl-title').textContent = `🔄 Switch to ${isSup ? 'Super Admin' : 'Sub Admin'}`;
+            const strip = document.getElementById('swl-role-strip');
+            strip.className = 'swl-role-strip ' + (isSup ? 'super' : 'sub');
+            document.getElementById('swl-role-name').textContent = isSup ? 'Super Admin' : 'Sub Admin';
+            document.getElementById('swl-role-name').className = 'swl-role-name ' + (isSup ? 'super' : 'sub');
+            document.getElementById('swl-role-desc').textContent = isSup ? 'Full Access · All Modules' : 'Orders · KYC · Services';
+            // Autofill hint
+            const accs = getAccounts();
+            const m = accs.find(a => isSup ? a.role === 'Super Admin' : a.role === 'Sub Admin');
+            document.getElementById('swl-hint-txt').textContent = m ? `${m.email} / ${m.pass} / OTP: ${m.otp}` : 'No account';
+            // Style button
+            const btn = document.getElementById('swl-btn');
+            btn.className = 'lbtn ' + (isSup ? 'blue' : 'purp');
+            btn.textContent = `Sign In as ${isSup ? 'Super Admin' : 'Sub Admin'}`;
+            // Clear fields
+            document.getElementById('swl-em').value = '';
+            document.getElementById('swl-pw').value = '';
+            clearOTP('swl-otprow');
+            ['swl-em-e', 'swl-pw-e', 'swl-otp-e'].forEach(id => document.getElementById(id).style.display = 'none');
+            // Open overlay
+            document.getElementById('swl-ov').classList.add('open');
+        }
+
+        function closeSwitchLogin() {
+            document.getElementById('swl-ov').classList.remove('open');
+            swTargetRole = null;
+        }
+
+        function swlAutofill() {
+            const accs = getAccounts();
+            const isSup = swTargetRole === 'super';
+            const m = accs.find(a => isSup ? a.role === 'Super Admin' : a.role === 'Sub Admin');
+            if (!m) return;
+            document.getElementById('swl-em').value = m.email;
+            document.getElementById('swl-pw').value = m.pass;
+            m.otp.split('').forEach((d, i) => { const inputs = document.querySelectorAll('#swl-otprow input'); if (inputs[i]) inputs[i].value = d; });
+        }
+
+        function doSwitchLogin() {
+            ['swl-em-e', 'swl-pw-e', 'swl-otp-e'].forEach(id => document.getElementById(id).style.display = 'none');
+            const email = document.getElementById('swl-em').value.trim().toLowerCase();
+            const pass = document.getElementById('swl-pw').value;
+            const otp = getOTP('swl-otprow');
+            let ok = true;
+            if (!email || !email.includes('@')) { document.getElementById('swl-em-e').style.display = 'block'; ok = false; }
+            if (!pass) { document.getElementById('swl-pw-e').textContent = 'Password required'; document.getElementById('swl-pw-e').style.display = 'block'; ok = false; }
+            if (!ok) return;
+            const accs = getAccounts();
+            const acc = accs.find(a => a.email.toLowerCase() === email && a.pass === pass);
+            if (!acc) { document.getElementById('swl-pw-e').textContent = 'Invalid email or password'; document.getElementById('swl-pw-e').style.display = 'block'; return; }
+            const expectedRole = swTargetRole === 'super' ? 'Super Admin' : 'Sub Admin';
+            if (acc.role !== expectedRole) { document.getElementById('swl-pw-e').textContent = `These credentials belong to a ${acc.role}.`; document.getElementById('swl-pw-e').style.display = 'block'; return; }
+            if (otp !== acc.otp) { document.getElementById('swl-otp-e').style.display = 'block'; return; }
+            const btn = document.getElementById('swl-btn');
+            btn.disabled = true; btn.innerHTML = '<span class="spin">⟳</span> Switching…';
+            setTimeout(() => {
+                btn.disabled = false;
+                const oldName = SESSION.name;
+                SESSION = { id: acc.id, name: acc.name, email: acc.email, role: acc.role };
+                addLog(`Switched from ${oldName}`, `→ ${acc.name} (${acc.role})`);
+                closeSwitchLogin();
+                initDashboard();
+                toast(`Switched to ${acc.role}: ${acc.name}`, 'success');
+            }, 800);
+        }
+
+        // Close swl overlay on backdrop click
+        document.getElementById('swl-ov').addEventListener('click', e => { if (e.target === e.currentTarget) closeSwitchLogin(); });
+
+        // ══════════════════════════════════════════
+        //  LOGOUT
+        // ══════════════════════════════════════════
+        function openLo() {
+            const init = (SESSION.name || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('lo-av').textContent = init;
+            document.getElementById('lo-uname').textContent = SESSION.name;
+            document.getElementById('lo-ov').classList.add('open');
+        }
+        function closeLo() { document.getElementById('lo-ov').classList.remove('open'); }
+        function confirmLogout() {
+            addLog('Logout', 'Admin Panel');
+            SESSION = null;
+            closeLo();
+            document.getElementById('l-em').value = '';
+            document.getElementById('l-pw').value = '';
+            clearOTP('l-otprow');
+            document.getElementById('login-sub').textContent = 'Admin Panel · Select your role';
+            showScreen('login');
+        }
+        document.getElementById('lo-ov').addEventListener('click', e => { if (e.target === e.currentTarget) closeLo(); });
+
+        // ══════════════════════════════════════════
+        //  SIDEBAR
+        // ══════════════════════════════════════════
+        function openSB() { document.getElementById('sb').classList.add('open'); document.getElementById('sb-ov').classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeSB() { document.getElementById('sb').classList.remove('open'); document.getElementById('sb-ov').classList.remove('open'); document.body.style.overflow = ''; }
+
+        // ══════════════════════════════════════════
+        //  NAV
+        // ══════════════════════════════════════════
+        const ALL_NAV = [
+            { sec: 'Overview', items: [{ id: 'dashboard', icon: '⊞', label: 'Dashboard' }] },
+            { sec: 'Management', items: [{ id: 'users', icon: '👥', label: 'Users', badge: 'nb-u' }, { id: 'kyc', icon: '🪪', label: 'KYC', badge: 'nb-kyc' }, { id: 'orders', icon: '📋', label: 'Orders', badge: 'nb-ord' }, { id: 'services', icon: '🧩', label: 'Services' }] },
+            { sec: 'Finance', items: [{ id: 'payments', icon: '💳', label: 'Payments', badge: 'nb-pay' }, { id: 'income', icon: '💰', label: 'Income' }, { id: 'withdrawals', icon: '🏧', label: 'Withdrawals' }, { id: 'refunds', icon: '↩️', label: 'Refunds' }] },
+            { sec: 'Operations', items: [{ id: 'clients', icon: '🤝', label: 'Client CRM' }, { id: 'support', icon: '🎫', label: 'Support', badge: 'nb-sup' }] },
+            { sec: 'System', items: [{ id: 'notifs', icon: '🔔', label: 'Notifications' }, { id: 'logs', icon: '📜', label: 'Logs' }, { id: 'settings', icon: '⚙️', label: 'Settings' }] }
+        ];
+        const PT = { dashboard: 'Dashboard', users: 'Users', kyc: 'KYC', orders: 'Orders', services: 'Services', payments: 'Payments', income: 'Income', withdrawals: 'Withdrawals', refunds: 'Refunds', clients: 'Client CRM', support: 'Support', notifs: 'Notifications', logs: 'Audit Logs', settings: 'Settings' };
+        const IS_SUPER = () => SESSION && SESSION.role === 'Super Admin';
+
+        function buildNav() {
+            const nav = document.getElementById('sbnav'); nav.innerHTML = '';
+            ALL_NAV.forEach(sec => {
+                const vis = sec.items.filter(item => IS_SUPER() || SUB_PAGES.includes(item.id));
+                if (!vis.length) return;
+                const st = document.createElement('div'); st.className = 'nst'; st.textContent = sec.sec; nav.appendChild(st);
+                vis.forEach(item => {
+                    const d = document.createElement('div'); d.className = 'ni'; d.id = 'nav-' + item.id;
+                    d.innerHTML = `<span>${item.icon}</span>${item.label}${item.badge ? `<span class="nbadge" id="${item.badge}">0</span>` : ''}`;
+                    d.onclick = () => navTo(item.id, d);
+                    nav.appendChild(d);
+                });
+            });
+        }
+
+        function navTo(page, elOrUndef) {
+            const el = elOrUndef || document.getElementById('nav-' + page);
+            if (!IS_SUPER() && !SUB_PAGES.includes(page)) { toast('Access denied', 'error'); return; }
+            document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+            const pg = document.getElementById('pg-' + page); if (pg) pg.classList.add('active');
+            if (el) el.classList.add('active');
+            document.getElementById('page-title').textContent = PT[page] || page;
+            const R = { users: renderUsers, kyc: () => renderKYC(kycTab), orders: renderOrders, services: renderServices, payments: renderPay, income: renderIncome, withdrawals: renderWD, refunds: renderRefunds, clients: renderClients, support: renderSupport, notifs: renderNotifs, logs: renderLogs, settings: renderSettings };
+            if (R[page]) R[page]();
+            if (page === 'dashboard') refreshDash();
+            if (window.innerWidth <= 900) closeSB();
+            try { document.querySelector('.dcnt').scrollTop = 0; } catch (e) { }
+        }
+
+        // ══════════════════════════════════════════
+        //  INIT DASHBOARD
+        // ══════════════════════════════════════════
+        function initDashboard() {
+            const isSup = IS_SUPER();
+            const init = (SESSION.name || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('d-avt').textContent = init;
+            document.getElementById('d-avt').className = 'avt ' + (isSup ? 'avt-s' : 'avt-u');
+            document.getElementById('d-name').textContent = SESSION.name;
+            document.getElementById('d-email').textContent = SESSION.email;
+            const rb = document.getElementById('role-badge');
+            rb.textContent = isSup ? 'SUPER ADMIN' : 'SUB ADMIN';
+            rb.className = 'rb ' + (isSup ? 'rb-s' : 'rb-u');
+            const banner = document.getElementById('rbanner');
+            isSup ? banner.classList.remove('show') : banner.classList.add('show');
+            document.getElementById('settings-btn').style.display = '';
+            document.getElementById('hdr-add').style.display = isSup ? '' : 'none';
+            // switch user label update
+            document.getElementById('sw-label').textContent = isSup ? 'Super Admin' : 'Sub Admin';
+            const t = (() => { try { return localStorage.getItem('alt-theme') || 'dark'; } catch (e) { return 'dark'; } })();
+            ['d-dark', 'd-light'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', (id === 'd-dark' && t === 'dark') || (id === 'd-light' && t === 'light')); });
+            buildNav();
+            updBadges();
+            refreshDash();
+            addLog('Login', 'Admin Panel');
+            const dn = document.getElementById('nav-dashboard');
+            if (dn) { document.querySelectorAll('.ni').forEach(n => n.classList.remove('active')); dn.classList.add('active'); }
+            document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+            const dp = document.getElementById('pg-dashboard'); if (dp) dp.classList.add('active');
+            document.getElementById('page-title').textContent = 'Dashboard';
+        }
+
+        // ══════════════════════════════════════════
+        //  DATA
+        // ══════════════════════════════════════════
+        const DB = {
+            settings: { refPct: 15, minWd: 500, maxRefund: 60, maintenance: false, registrations: true, autoEmail: true, whatsapp: true, twoFA: true, company: { name: 'ALTMEDIIA', phone: '+91 98765 43210', email: 'support@altmediia.com', web: 'https://altmediia.com', footer: 'Thank you for choosing ALTMEDIIA.' } },
+            users: [{ id: 'USR001', name: 'Rahul Sharma', mobile: '9876543210', email: 'rahul@gmail.com', ref: 'ALT001', kyc: 'Approved', status: 'Active', orders: 12, wallet: 4200, createdAt: '2024-11-01' }, { id: 'USR002', name: 'Priya Patel', mobile: '8765432109', email: 'priya@gmail.com', ref: 'ALT002', kyc: 'Pending', status: 'Active', orders: 5, wallet: 1800, createdAt: '2024-11-15' }, { id: 'USR003', name: 'Amit Kumar', mobile: '7654321098', email: 'amit@gmail.com', ref: 'ALT003', kyc: 'Approved', status: 'Active', orders: 8, wallet: 6500, createdAt: '2024-12-01' }, { id: 'USR004', name: 'Sneha Gupta', mobile: '6543210987', email: 'sneha@gmail.com', ref: 'ALT004', kyc: 'Rejected', status: 'Frozen', orders: 0, wallet: 0, createdAt: '2025-01-05' }],
+            kyc: [{ id: 'KYC001', userId: 'USR001', user: 'Rahul Sharma', doc: 'Aadhaar', docNum: 'XXXX-1234', bank: 'SBI IFSC: SBIN0001234', upi: 'rahul@sbi', status: 'Approved', date: '2024-11-02', reason: '' }, { id: 'KYC002', userId: 'USR002', user: 'Priya Patel', doc: 'PAN Card', docNum: 'ABCDE1234F', bank: 'HDFC IFSC: HDFC0001234', upi: 'priya@paytm', status: 'Pending', date: '2025-01-16', reason: '' }, { id: 'KYC003', userId: 'USR004', user: 'Sneha Gupta', doc: 'Driving License', docNum: 'DL-XXXX', bank: 'ICICI IFSC: ICIC0001234', upi: 'sneha@gpay', status: 'Rejected', date: '2025-01-06', reason: 'Blurred doc' }],
+            services: [{ id: 'SVC001', name: 'Social Media Management', cat: 'Social Media', price: 4500, min: 1, max: 5, status: 'Active' }, { id: 'SVC002', name: 'SEO Package', cat: 'SEO', price: 4000, min: 1, max: 10, status: 'Active' }, { id: 'SVC003', name: 'Content Writing', cat: 'Content', price: 500, min: 1, max: 50, status: 'Active' }, { id: 'SVC004', name: 'Google Ads', cat: 'Ads', price: 6000, min: 1, max: 3, status: 'Active' }],
+            orders: [{ id: 'ORD-1829', userId: 'USR001', user: 'Rahul Sharma', serviceId: 'SVC001', service: 'Social Media Management', qty: 1, amount: 4500, payment: 'Verified', status: 'Completed', date: '2025-03-01' }, { id: 'ORD-1830', userId: 'USR002', user: 'Priya Patel', serviceId: 'SVC002', service: 'SEO Package', qty: 2, amount: 8000, payment: 'Pending', status: 'Pending', date: '2025-03-02' }, { id: 'ORD-1831', userId: 'USR003', user: 'Amit Kumar', serviceId: 'SVC003', service: 'Content Writing', qty: 5, amount: 2500, payment: 'Verified', status: 'In Progress', date: '2025-03-03' }],
+            payments: [{ id: 'PAY001', orderId: 'ORD-1830', userId: 'USR002', user: 'Priya Patel', upi: 'priya@paytm', txn: 'TXN82910A', amount: 8000, status: 'Pending' }, { id: 'PAY002', orderId: 'ORD-1829', userId: 'USR001', user: 'Rahul Sharma', upi: 'rahul@sbi', txn: 'TXN00001A', amount: 4500, status: 'Approved' }],
+            income: [{ id: 'INC001', userId: 'USR001', user: 'Rahul Sharma', type: 'Referral', amount: 675, status: 'Approved' }, { id: 'INC002', userId: 'USR003', user: 'Amit Kumar', type: 'Referral', amount: 450, status: 'Withdrawable' }],
+            withdrawals: [{ id: 'WD001', userId: 'USR003', user: 'Amit Kumar', amount: 8500, bank: 'SBI xxxx1234', upi: 'amit@phonepe', date: '2025-03-07', status: 'Pending' }],
+            refunds: [{ id: 'REF001', orderId: 'ORD-1820', userId: 'USR002', user: 'Priya Patel', paid: 4500, req: 2700, reason: 'Service not delivered', status: 'Pending' }],
+            invoices: [{ id: 'INV-1001', orderId: 'ORD-1829', client: 'Rahul Sharma', email: 'rahul@gmail.com', mobile: '9876543210', service: 'Social Media Management', qty: 1, amount: 4500, date: '2025-03-01', status: 'Paid' }],
+            clients: [{ name: 'Rahul Sharma', email: 'rahul@gmail.com', mobile: '9876543210', orders: 12, paid: 32000, tag: 'VIP', last: '2025-03-01' }, { name: 'Amit Kumar', email: 'amit@gmail.com', mobile: '7654321098', orders: 8, paid: 18200, tag: 'Repeat', last: '2025-03-05' }],
+            support: [{ id: 'TKT-001', userId: 'USR001', user: 'Rahul Sharma', type: 'Payment Issue', subject: 'Payment deducted, order not placed', status: 'Open', date: '2025-03-07', replies: [] }, { id: 'TKT-002', userId: 'USR002', user: 'Priya Patel', type: 'Order Issue', subject: 'Order not updating', status: 'In Progress', date: '2025-03-06', replies: ['Investigating…'] }],
+            notifications: [{ id: 'N001', icon: '🆕', title: 'New KYC', body: 'USR002 submitted KYC', time: '2 min ago', read: false }, { id: 'N002', icon: '💳', title: 'Payment received', body: 'ORD-1830 · ₹8,000', time: '15 min ago', read: false }],
+            logs: [{ time: '2025-03-08 10:42', actor: 'Super Admin', action: 'KYC Approved', target: 'USR001', status: 'Success' }, { time: '2025-03-08 10:22', actor: 'System', action: 'Invoice Generated', target: 'INV-1001', status: 'Success' }]
+        };
+        let kycTab = 'Pending', rejectCb = null, replyTktId = null, curPg = { users: 1, orders: 1 };
+        const PS = 8;
+        const CLRS = ['#3d7fff', '#1ed98a', '#f5c842', '#f04060', '#a855f7', '#ff8c42'];
+        const BMAP = { Active: 'bg-g', Approved: 'bg-g', Completed: 'bg-g', Paid: 'bg-g', Verified: 'bg-g', Sent: 'bg-g', Resolved: 'bg-g', Withdrawable: 'bg-g', Success: 'bg-g', Pending: 'bg-d', 'In Progress': 'bg-b', Open: 'bg-b', Warning: 'bg-o', Rejected: 'bg-r', Cancelled: 'bg-r', Frozen: 'bg-r', Inactive: 'bg-o', VIP: 'bg-p', Repeat: 'bg-b', New: 'bg-o', Closed: 'bg-o', Fake: 'bg-r' };
+        function uc(i) { return CLRS[i % CLRS.length]; }
+        function uAvt(name, i, sz = 27) { const c = uc(i || 0); const ini = (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(); return `<div class="ua" style="width:${sz}px;height:${sz}px;background:${c};font-size:${sz * .38}px">${ini}</div>`; }
+        function bdg(s) { return `<span class="bdg ${BMAP[s] || 'bg-o'}">${s}</span>`; }
+        function fmt(n) { return n >= 100000 ? '₹' + (n / 100000).toFixed(1) + 'L' : n >= 1000 ? '₹' + (n / 1000).toFixed(1) + 'K' : '₹' + n.toLocaleString('en-IN'); }
+        function ts() { return new Date().toLocaleString('en-IN'); }
+        function gid(p) { return p + '-' + Date.now().toString(36).toUpperCase(); }
+        function addLog(a, t, s = 'Success') { DB.logs.unshift({ time: ts(), actor: (SESSION && SESSION.name) || 'System', action: a, target: t, status: s }); }
+        function toast(msg, type = 'info') { const t = document.createElement('div'); const ic = { success: '✅', error: '❌', warn: '⚠️', info: 'ℹ️' }; t.className = `toast ${type}`; t.innerHTML = `<span>${ic[type]}</span><span>${msg}</span>`; document.getElementById('tc').appendChild(t); setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300) }, 3000); }
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function updBadges() { updB('nb-kyc', DB.kyc.filter(k => k.status === 'Pending').length); updB('nb-ord', DB.orders.filter(o => o.status === 'Pending').length); updB('nb-pay', DB.payments.filter(p => p.status === 'Pending').length); updB('nb-sup', DB.support.filter(s => s.status === 'Open').length); }
+        function updB(id, n) { const el = document.getElementById(id); if (el) el.textContent = n; }
+        function pgData(d, p) { return d.slice((p - 1) * PS, p * PS); }
+        function pgn(cid, tot, p, fn) { const pages = Math.ceil(tot / PS); if (pages <= 1) { document.getElementById(cid).innerHTML = ''; return; } let h = ''; for (let i = 1; i <= pages; i++)h += `<div class="pp${i === p ? ' active' : ''}" onclick="(${fn})(${i})">${i}</div>`; document.getElementById(cid).innerHTML = h; }
+        function val(id, cond, eid, msg) { const ok = cond(document.getElementById(id).value); const el = document.getElementById(eid); if (el) { el.style.display = ok ? 'none' : 'block'; if (msg && !ok) el.textContent = msg; } return ok; }
+
+        // DASHBOARD
+        function refreshDash() {
+            const rev = DB.invoices.reduce((s, i) => s + i.amount, 0);
+            const isSup = IS_SUPER();
+            if (isSup) {
+                document.getElementById('d-stats').innerHTML = `<div class="sc bl"><div class="si">👥</div><div class="sv">${DB.users.length}</div><div class="sl">Users</div></div><div class="sc gd"><div class="si">🪪</div><div class="sv">${DB.kyc.filter(k => k.status === 'Pending').length}</div><div class="sl">KYC Pending</div></div><div class="sc gn"><div class="si">📋</div><div class="sv">${DB.orders.length}</div><div class="sl">Orders</div></div><div class="sc pu"><div class="si">💰</div><div class="sv">${fmt(rev)}</div><div class="sl">Revenue</div></div><div class="sc or"><div class="si">⏳</div><div class="sv">${DB.orders.filter(o => o.status === 'Pending').length}</div><div class="sl">Pending</div></div><div class="sc re"><div class="si">🏧</div><div class="sv">${fmt(DB.withdrawals.filter(w => w.status === 'Pending').reduce((s, w) => s + w.amount, 0))}</div><div class="sl">Pending WD</div></div>`;
+                document.getElementById('d-qa').innerHTML = `<button class="btn bp" onclick="navTo('payments')">✅ Payments</button><button class="btn bs" onclick="navTo('kyc')">🪪 KYC</button><button class="btn bw" onclick="navTo('orders')">📋 Orders</button><button class="btn bg" onclick="navTo('withdrawals')">🏧 WD</button>`;
+            } else {
+                document.getElementById('d-stats').innerHTML = `<div class="sc gd"><div class="si">🪪</div><div class="sv">${DB.kyc.filter(k => k.status === 'Pending').length}</div><div class="sl">KYC Pending</div></div><div class="sc bl"><div class="si">📋</div><div class="sv">${DB.orders.length}</div><div class="sl">Orders</div></div><div class="sc or"><div class="si">⏳</div><div class="sv">${DB.orders.filter(o => o.status === 'Pending').length}</div><div class="sl">Pending</div></div><div class="sc gn"><div class="si">🧩</div><div class="sv">${DB.services.filter(s => s.status === 'Active').length}</div><div class="sl">Services</div></div>`;
+                document.getElementById('d-qa').innerHTML = `<button class="btn bs" onclick="navTo('kyc')">🪪 KYC</button><button class="btn bw" onclick="navTo('orders')">📋 Orders</button><button class="btn bp" onclick="navTo('services')">🧩 Services</button>`;
+            }
+            const vals = [42, 68, 55, 80, 73, 90, 61]; const mx = Math.max(...vals);
+            document.getElementById('bar-chart').innerHTML = vals.map(v => `<div class="cbar" style="height:${(v / mx) * 100}%"></div>`).join('');
+            const tot = DB.orders.length || 1;
+            document.getElementById('ord-prog').innerHTML =
+                `<div class="pw"><div class="pm"><span style="color:var(--tx2)">Completed</span><span style="color:var(--grn)">${Math.round(DB.orders.filter(o => o.status === 'Completed').length / tot * 100)}%</span></div><div class="pb"><div class="pf pf-g" style="width:${DB.orders.filter(o => o.status === 'Completed').length / tot * 100}%"></div></div></div>` +
+                `<div class="pw"><div class="pm"><span style="color:var(--tx2)">In Progress</span><span style="color:var(--ac)">${Math.round(DB.orders.filter(o => o.status === 'In Progress').length / tot * 100)}%</span></div><div class="pb"><div class="pf pf-b" style="width:${DB.orders.filter(o => o.status === 'In Progress').length / tot * 100}%"></div></div></div>` +
+                `<div class="pw"><div class="pm"><span style="color:var(--tx2)">Pending</span><span style="color:var(--gd)">${Math.round(DB.orders.filter(o => o.status === 'Pending').length / tot * 100)}%</span></div><div class="pb"><div class="pf pf-d" style="width:${DB.orders.filter(o => o.status === 'Pending').length / tot * 100}%"></div></div></div>`;
+            document.getElementById('activity').innerHTML = DB.logs.slice(0, 4).map((l, i) => { const cls = ['bl', 'gn', 'gd', 're'][i % 4]; return `<div class="tli ${cls}"><div class="tlt">${l.action}</div><div class="tls">${l.target}</div><div class="tltime">${l.time}</div></div>`; }).join('');
+        }
+
+        // USERS
+        function renderUsers() { const q = (document.getElementById('usr-s')?.value || '').toLowerCase(); const kf = document.getElementById('usr-kf')?.value || ''; const sf = document.getElementById('usr-sf')?.value || ''; let d = DB.users.filter(u => (!q || (u.name + u.email + u.id).toLowerCase().includes(q)) && (!kf || u.kyc === kf) && (!sf || u.status === sf)); document.getElementById('usr-ct').textContent = `${d.length} users`; const p = curPg.users; const pd = pgData(d, p); if (!pd.length) { document.getElementById('tb-users').innerHTML = `<tr><td colspan="8"><div class="empty"><div class="eico">👤</div><p>No users</p></div></td></tr>`; return; } document.getElementById('tb-users').innerHTML = pd.map((u, i) => { const idx = DB.users.indexOf(u); return `<tr><td><span class="mono">${u.id}</span></td><td><div style="display:flex;align-items:center;gap:7px">${uAvt(u.name, idx)}<div><div style="font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--tx3)">${u.createdAt}</div></div></div></td><td><div style="font-size:12px">${u.mobile}</div><div style="font-size:11px;color:var(--tx3)">${u.email}</div></td><td><span class="mono" style="color:var(--ac)">${u.ref}</span></td><td>${bdg(u.kyc)}</td><td>${bdg(u.status)}</td><td style="text-align:center;font-weight:600">${u.orders}</td><td><div style="display:flex;gap:3px"><button class="btn bg bsm" onclick="editUser(${idx})">✏️</button><button class="btn bsm" style="background:${u.status === 'Frozen' ? 'var(--grns)' : 'var(--reds)'};color:${u.status === 'Frozen' ? 'var(--grn)' : 'var(--red)'};border:none" onclick="toggleFreeze(${idx})">${u.status === 'Frozen' ? '🔓' : '❄️'}</button></div></td></tr>`; }).join(''); pgn('pag-users', d.length, p, `p=>{curPg.users=p;renderUsers()}`); }
+        function editUser(idx) { const u = DB.users[idx]; document.getElementById('mu-ttl').textContent = 'Edit User'; document.getElementById('mu-idx').value = idx; document.getElementById('mu-n').value = u.name; document.getElementById('mu-m').value = u.mobile; document.getElementById('mu-e').value = u.email; document.getElementById('mu-r').value = u.ref; document.getElementById('mu-k').value = u.kyc; document.getElementById('mu-s').value = u.status; openModal('mo-user'); }
+        function saveUser() { let ok = val('mu-n', v => v.trim(), 'mu-ne', 'Required') && true; ok = val('mu-m', v => v.trim().length >= 10, 'mu-me', 'Required') && ok; ok = val('mu-e', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'mu-ee', 'Valid email') && ok; if (!ok) return; const data = { name: document.getElementById('mu-n').value.trim(), mobile: document.getElementById('mu-m').value.trim(), email: document.getElementById('mu-e').value.trim(), ref: document.getElementById('mu-r').value.trim() || 'ALT' + Date.now().toString(36).toUpperCase().slice(-4), kyc: document.getElementById('mu-k').value, status: document.getElementById('mu-s').value }; const ie = document.getElementById('mu-idx').value !== ''; if (ie) { Object.assign(DB.users[parseInt(document.getElementById('mu-idx').value)], data); addLog('User Updated', data.name); toast('Updated!', 'success'); } else { DB.users.push({ id: 'USR' + String(DB.users.length + 1).padStart(3, '0'), orders: 0, wallet: 0, createdAt: new Date().toISOString().slice(0, 10), ...data }); addLog('User Added', data.name); toast('Added!', 'success'); } closeModal('mo-user'); document.getElementById('mu-idx').value = ''; document.getElementById('mu-ttl').textContent = 'Add User'; renderUsers(); }
+        function toggleFreeze(idx) { const u = DB.users[idx]; u.status = u.status === 'Frozen' ? 'Active' : 'Frozen'; addLog(u.status === 'Frozen' ? 'Frozen' : 'Unfrozen', u.name, 'Warning'); toast(`${u.name} ${u.status === 'Frozen' ? 'frozen' : 'unfrozen'}`, u.status === 'Frozen' ? 'warn' : 'success'); renderUsers(); }
+
+        // KYC
+        function setKycTab(tab, btn) { kycTab = tab; document.querySelectorAll('#pg-kyc .tb').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderKYC(tab); }
+        function renderKYC(filter) { const p = DB.kyc.filter(k => k.status === 'Pending').length, a = DB.kyc.filter(k => k.status === 'Approved').length, r = DB.kyc.filter(k => k.status === 'Rejected').length; document.getElementById('kyc-kpi').innerHTML = `<div class="kc"><div class="v" style="color:var(--gd)">${p}</div><div class="l">Pending</div></div><div class="kc"><div class="v" style="color:var(--grn)">${a}</div><div class="l">Approved</div></div><div class="kc"><div class="v" style="color:var(--red)">${r}</div><div class="l">Rejected</div></div>`; const d = DB.kyc.filter(k => k.status === filter); if (!d.length) { document.getElementById('tb-kyc').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="eico">🪪</div><p>No ${filter} KYC</p></div></td></tr>`; return; } document.getElementById('tb-kyc').innerHTML = d.map((k, i) => `<tr><td><div style="display:flex;align-items:center;gap:7px">${uAvt(k.user, i)}<div><div style="font-weight:600">${k.user}</div><span class="mono">${k.userId}</span></div></div></td><td>${k.doc}</td><td style="font-size:12px">${k.bank}<br><span style="color:var(--tx3)">${k.upi}</span></td><td style="font-size:12px;color:var(--tx3)">${k.date}</td><td>${bdg(k.status)}${k.reason ? `<div style="font-size:11px;color:var(--red)">${k.reason}</div>` : ''}</td><td><div style="display:flex;gap:3px">${k.status === 'Pending' ? `<button class="btn bs bsm" onclick="approveKYC('${k.id}')">✅</button><button class="btn bd bsm" onclick="rejectKYC('${k.id}')">❌</button>` : ''}</div></td></tr>`).join(''); }
+        function approveKYC(id) { const k = DB.kyc.find(x => x.id === id); k.status = 'Approved'; const u = DB.users.find(u => u.id === k.userId); if (u) u.kyc = 'Approved'; addLog('KYC Approved', k.user); toast(`Approved: ${k.user}`, 'success'); renderKYC(kycTab); updBadges(); }
+        function rejectKYC(id) { rejectCb = (r) => { const k = DB.kyc.find(x => x.id === id); k.status = 'Rejected'; k.reason = r; const u = DB.users.find(u => u.id === k.userId); if (u) u.kyc = 'Rejected'; addLog('KYC Rejected', k.user, 'Warning'); toast(`Rejected: ${k.user}`, 'error'); renderKYC(kycTab); updBadges(); }; document.getElementById('rej-ttl').textContent = 'Reject KYC'; document.getElementById('rej-r').value = ''; openModal('mo-reject'); }
+
+        // ORDERS
+        function renderOrders() { const q = (document.getElementById('ord-s')?.value || '').toLowerCase(); const sf = document.getElementById('ord-sf')?.value || ''; let d = DB.orders.filter(o => (!q || (o.id + o.user + o.service).toLowerCase().includes(q)) && (!sf || o.status === sf)); document.getElementById('ord-ct').textContent = `${d.length} orders`; const p = curPg.orders; const pd = pgData(d, p); if (!pd.length) { document.getElementById('tb-orders').innerHTML = `<tr><td colspan="8"><div class="empty"><div class="eico">📋</div><p>No orders</p></div></td></tr>`; return; } document.getElementById('tb-orders').innerHTML = pd.map((o, i) => { const idx = DB.orders.indexOf(o); return `<tr><td><span class="mono" style="color:var(--ac)">${o.id}</span><div style="font-size:11px;color:var(--tx3)">${o.date}</div></td><td><div style="display:flex;align-items:center;gap:6px">${uAvt(o.user, i)}<span>${o.user}</span></div></td><td>${o.service}</td><td style="text-align:center">${o.qty}</td><td style="color:var(--grn);font-weight:700">₹${o.amount.toLocaleString('en-IN')}</td><td>${bdg(o.payment)}</td><td>${bdg(o.status)}</td><td><div style="display:flex;gap:2px;flex-wrap:wrap">${o.status === 'Pending' ? `<button class="btn bp bsm" onclick="acceptOrder(${idx})">Accept</button>` : ''} ${o.status === 'In Progress' ? `<button class="btn bs bsm" onclick="completeOrder(${idx})">✅</button>` : ''} ${o.status === 'Completed' ? `<button class="btn bg bsm" onclick="showInv(DB.invoices.find(i=>i.orderId==='${o.id}'))">🧾</button>` : ''} ${o.status !== 'Cancelled' && o.status !== 'Completed' ? `<button class="btn bd bsm" onclick="cancelOrder(${idx})">✕</button>` : ''}</div></td></tr>`; }).join(''); pgn('pag-orders', d.length, p, `p=>{curPg.orders=p;renderOrders()}`); }
+        function acceptOrder(idx) { DB.orders[idx].status = 'In Progress'; addLog('Order Accepted', DB.orders[idx].id); toast('Accepted!', 'success'); renderOrders(); updBadges(); }
+        function completeOrder(idx) { const o = DB.orders[idx]; o.status = 'Completed'; DB.invoices.push({ id: 'INV-' + String(DB.invoices.length + 1001), orderId: o.id, client: o.user, email: '', mobile: '', service: o.service, qty: o.qty, amount: o.amount, date: new Date().toISOString().slice(0, 10), status: 'Paid' }); addLog('Order Completed + Invoice', o.id); toast('Done! Invoice created.', 'success'); renderOrders(); updBadges(); refreshDash(); }
+        function cancelOrder(idx) { rejectCb = (r) => { DB.orders[idx].status = 'Cancelled'; addLog('Order Cancelled', `${DB.orders[idx].id} — ${r}`, 'Warning'); toast('Cancelled', 'warn'); renderOrders(); updBadges(); }; document.getElementById('rej-ttl').textContent = 'Cancel Reason'; document.getElementById('rej-r').value = ''; openModal('mo-reject'); }
+        function prepOrderModal() { document.getElementById('oo-u').innerHTML = `<option value="">Select…</option>` + DB.users.filter(u => u.status === 'Active').map(u => `<option value="${u.id}">${u.name}</option>`).join(''); document.getElementById('oo-s').innerHTML = `<option value="">Select…</option>` + DB.services.filter(s => s.status === 'Active').map(s => `<option value="${s.id}">${s.name} — ₹${s.price.toLocaleString('en-IN')}</option>`).join(''); }
+        function calcAmt() { const s = DB.services.find(s => s.id === document.getElementById('oo-s').value); const q = parseInt(document.getElementById('oo-q').value) || 1; document.getElementById('oo-a').value = s ? s.price * q : ''; }
+        function saveOrder() { let ok = val('oo-u', v => v, 'oo-ue', 'Required') && true; ok = val('oo-s', v => v, 'oo-se', 'Required') && ok; if (!ok) return; const u = DB.users.find(u => u.id === document.getElementById('oo-u').value); const s = DB.services.find(s => s.id === document.getElementById('oo-s').value); const q = parseInt(document.getElementById('oo-q').value) || 1; const o = { id: 'ORD-' + String(DB.orders.length + 1840), userId: u.id, user: u.name, serviceId: s.id, service: s.name, qty: q, amount: s.price * q, payment: document.getElementById('oo-p').value, status: 'Pending', date: new Date().toISOString().slice(0, 10) }; DB.orders.push(o); u.orders++; addLog('Order Created', o.id); toast(`${o.id} created!`, 'success'); closeModal('mo-order'); renderOrders(); updBadges(); }
+
+        // SERVICES
+        function renderServices() { const q = (document.getElementById('svc-s')?.value || '').toLowerCase(); const cf = document.getElementById('svc-cf')?.value || ''; let d = DB.services.filter(s => (!q || (s.name + s.cat).toLowerCase().includes(q)) && (!cf || s.cat === cf)); document.getElementById('svc-ct').textContent = `${d.length} services`; if (!d.length) { document.getElementById('tb-svc').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="eico">🧩</div><p>No services</p></div></td></tr>`; return; } document.getElementById('tb-svc').innerHTML = d.map(s => { const idx = DB.services.indexOf(s); return `<tr><td style="font-weight:600">${s.name}</td><td><span class="bdg bg-b">${s.cat}</span></td><td style="color:var(--grn);font-weight:700">₹${s.price.toLocaleString('en-IN')}</td><td class="mono">${s.min}–${s.max}</td><td>${bdg(s.status)}</td><td><div style="display:flex;gap:3px"><button class="btn bg bsm" onclick="editSvc(${idx})">✏️</button><button class="btn bsm" style="background:${s.status === 'Active' ? 'var(--reds)' : 'var(--grns)'};color:${s.status === 'Active' ? 'var(--red)' : 'var(--grn)'};border:none" onclick="toggleSvc(${idx})">${s.status === 'Active' ? '⏸' : '▶'}</button></div></td></tr>`; }).join(''); }
+        function editSvc(idx) { const s = DB.services[idx]; document.getElementById('ms-ttl').textContent = 'Edit Service'; document.getElementById('ms-idx').value = idx; document.getElementById('ms-n').value = s.name; document.getElementById('ms-c').value = s.cat; document.getElementById('ms-p').value = s.price; document.getElementById('ms-mn').value = s.min; document.getElementById('ms-mx').value = s.max; document.getElementById('ms-s').value = s.status; openModal('mo-svc'); }
+        function saveSvc() { let ok = val('ms-n', v => v.trim(), 'ms-ne', 'Required') && true; ok = val('ms-p', v => v > 0, 'ms-pe', 'Required') && ok; if (!ok) return; const data = { name: document.getElementById('ms-n').value.trim(), cat: document.getElementById('ms-c').value, price: parseFloat(document.getElementById('ms-p').value), min: parseInt(document.getElementById('ms-mn').value), max: parseInt(document.getElementById('ms-mx').value), status: document.getElementById('ms-s').value }; const ie = document.getElementById('ms-idx').value !== ''; if (ie) { Object.assign(DB.services[parseInt(document.getElementById('ms-idx').value)], data); addLog('Service Updated', data.name); toast('Updated!', 'success'); } else { DB.services.push({ id: gid('SVC'), ...data }); addLog('Service Added', data.name); toast('Added!', 'success'); } closeModal('mo-svc'); document.getElementById('ms-idx').value = ''; document.getElementById('ms-ttl').textContent = 'Add Service'; renderServices(); }
+        function toggleSvc(idx) { DB.services[idx].status = DB.services[idx].status === 'Active' ? 'Inactive' : 'Active'; addLog(`Service ${DB.services[idx].status}`, DB.services[idx].name); toast(`Service ${DB.services[idx].status.toLowerCase()}`, 'info'); renderServices(); }
+
+        // PAYMENTS
+        function renderPay() { if (!DB.payments.length) { document.getElementById('tb-pay').innerHTML = `<tr><td colspan="7"><div class="empty"><div class="eico">💳</div><p>No payments</p></div></td></tr>`; return; } document.getElementById('tb-pay').innerHTML = DB.payments.map((p, i) => `<tr style="opacity:${p.status !== 'Pending' ? .55 : 1}"><td><span class="mono" style="color:var(--ac)">${p.orderId}</span></td><td><div style="display:flex;align-items:center;gap:6px">${uAvt(p.user, i)}<span>${p.user}</span></div></td><td>${p.upi}</td><td><span class="mono">${p.txn}</span></td><td style="color:var(--grn);font-weight:700">₹${p.amount.toLocaleString('en-IN')}</td><td>${bdg(p.status)}</td><td><div style="display:flex;gap:3px">${p.status === 'Pending' ? `<button class="btn bs bsm" onclick="approvePay('${p.id}')">✅</button><button class="btn bd bsm" onclick="rejectPay('${p.id}')">❌</button>` : ''}</div></td></tr>`).join(''); }
+        function approvePay(id) { const p = DB.payments.find(x => x.id === id); p.status = 'Approved'; const o = DB.orders.find(o => o.id === p.orderId); if (o) o.payment = 'Verified'; addLog('Payment Approved', p.orderId); toast('Approved!', 'success'); renderPay(); updBadges(); }
+        function rejectPay(id) { rejectCb = (r) => { const p = DB.payments.find(x => x.id === id); p.status = 'Rejected'; addLog('Payment Rejected', `${p.orderId} — ${r}`, 'Warning'); toast('Rejected', 'error'); renderPay(); updBadges(); }; document.getElementById('rej-ttl').textContent = 'Reject Payment'; document.getElementById('rej-r').value = ''; openModal('mo-reject'); }
+
+        // INCOME
+        function renderIncome() { const r = DB.income.filter(i => ['Approved', 'Withdrawable'].includes(i.status)).reduce((s, i) => s + i.amount, 0); document.getElementById('inc-kpi').innerHTML = `<div class="kc"><div class="v">${fmt(r)}</div><div class="l">Released</div></div><div class="kc"><div class="v" style="color:var(--gd)">${fmt(DB.income.filter(i => i.status === 'Pending').reduce((s, i) => s + i.amount, 0))}</div><div class="l">Pending</div></div><div class="kc"><div class="v" style="color:var(--grn)">${fmt(DB.income.filter(i => i.status === 'Withdrawable').reduce((s, i) => s + i.amount, 0))}</div><div class="l">Withdrawable</div></div>`; document.getElementById('ref-pct').textContent = DB.settings.refPct + '%'; document.getElementById('tb-inc').innerHTML = DB.income.map((inc, i) => `<tr><td><div style="display:flex;align-items:center;gap:6px">${uAvt(inc.user, i)}<span>${inc.user}</span></div></td><td><span class="bdg ${inc.type === 'Referral' ? 'bg-p' : 'bg-b'}">${inc.type}</span></td><td style="color:var(--grn);font-weight:700">₹${inc.amount.toLocaleString('en-IN')}</td><td>${bdg(inc.status)}</td><td>${inc.status === 'Pending' ? `<button class="btn bs bsm" onclick="approveInc('${inc.id}')">✅</button>` : ''}</td></tr>`).join(''); }
+        function approveInc(id) { const inc = DB.income.find(i => i.id === id); inc.status = 'Withdrawable'; addLog('Income Approved', `${inc.user} · ₹${inc.amount}`); toast('Approved!', 'success'); renderIncome(); }
+
+        // WITHDRAWALS
+        function renderWD() { if (!DB.withdrawals.length) { document.getElementById('tb-wd').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="eico">🏧</div><p>No withdrawals</p></div></td></tr>`; return; } document.getElementById('tb-wd').innerHTML = DB.withdrawals.map((w, i) => `<tr><td><div style="display:flex;align-items:center;gap:6px">${uAvt(w.user, i)}<span>${w.user}</span></div></td><td style="color:var(--grn);font-weight:700">₹${w.amount.toLocaleString('en-IN')}</td><td style="font-size:12px">${w.bank}<br><span style="color:var(--tx3)">${w.upi}</span></td><td style="font-size:12px;color:var(--tx3)">${w.date}</td><td>${bdg(w.status)}</td><td><div style="display:flex;gap:3px">${w.status === 'Pending' ? `<button class="btn bs bsm" onclick="approveWD('${w.id}')">✅</button><button class="btn bd bsm" onclick="rejectWD('${w.id}')">❌</button>` : ''} ${w.status === 'Approved' ? `<button class="btn bp bsm" onclick="markPaid('${w.id}')">💸</button>` : ''}</div></td></tr>`).join(''); }
+        function approveWD(id) { const w = DB.withdrawals.find(x => x.id === id); w.status = 'Approved'; addLog('WD Approved', `${w.user} · ₹${w.amount}`); toast('Approved!', 'success'); renderWD(); }
+        function rejectWD(id) { rejectCb = (r) => { const w = DB.withdrawals.find(x => x.id === id); w.status = 'Rejected'; addLog('WD Rejected', `${w.user} — ${r}`, 'Warning'); toast('Rejected', 'warn'); renderWD(); }; document.getElementById('rej-ttl').textContent = 'Reject WD'; document.getElementById('rej-r').value = ''; openModal('mo-reject'); }
+        function markPaid(id) { const w = DB.withdrawals.find(x => x.id === id); w.status = 'Paid'; addLog('WD Paid', `${w.user} · ₹${w.amount}`); toast(`₹${w.amount.toLocaleString('en-IN')} paid!`, 'success'); renderWD(); }
+
+        // REFUNDS
+        function renderRefunds() { if (!DB.refunds.length) { document.getElementById('tb-ref').innerHTML = `<tr><td colspan="7"><div class="empty"><div class="eico">↩️</div><p>No refunds</p></div></td></tr>`; return; } document.getElementById('tb-ref').innerHTML = DB.refunds.map((r, i) => `<tr><td><span class="mono" style="color:var(--ac)">${r.orderId}</span></td><td><div style="display:flex;align-items:center;gap:6px">${uAvt(r.user, i)}<span>${r.user}</span></div></td><td>₹${r.paid.toLocaleString('en-IN')}</td><td style="color:var(--ora);font-weight:700">₹${r.req.toLocaleString('en-IN')}</td><td style="font-size:12px;max-width:120px">${r.reason}</td><td>${bdg(r.status)}</td><td><div style="display:flex;gap:3px">${r.status === 'Pending' ? `<button class="btn bs bsm" onclick="processRef('${r.id}','Approved')">✅</button><button class="btn bd bsm" onclick="processRef('${r.id}','Rejected')">❌</button>` : ''}</div></td></tr>`).join(''); }
+        function processRef(id, action) { const r = DB.refunds.find(x => x.id === id); const mx = Math.round(r.paid * DB.settings.maxRefund / 100); if (action === 'Approved' && r.req > mx) { toast(`Max: ₹${mx}`, 'error'); return; } r.status = action; addLog(`Refund ${action}`, r.orderId); toast(`Refund ${action}!`, action === 'Approved' ? 'success' : 'warn'); renderRefunds(); }
+
+        // CLIENTS
+        function renderClients() { if (!DB.clients.length) { document.getElementById('tb-cli').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="eico">🤝</div><p>No clients</p></div></td></tr>`; return; } document.getElementById('tb-cli').innerHTML = DB.clients.map((c, i) => `<tr><td><div style="display:flex;align-items:center;gap:7px">${uAvt(c.name, i)}<div><div style="font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--tx3)">${c.email}</div></div></div></td><td class="mono">${c.mobile}</td><td style="text-align:center;font-weight:600">${c.orders}</td><td style="color:var(--grn);font-weight:700">₹${c.paid.toLocaleString('en-IN')}</td><td>${bdg(c.tag)}</td><td style="font-size:12px;color:var(--tx3)">${c.last}</td></tr>`).join(''); }
+
+        // SUPPORT
+        function renderSupport() { const q = (document.getElementById('sup-s')?.value || '').toLowerCase(); const sf = document.getElementById('sup-sf')?.value || ''; let d = DB.support.filter(t => (!q || (t.id + t.user + t.subject).toLowerCase().includes(q)) && (!sf || t.status === sf)); document.getElementById('sup-ct').textContent = `${d.filter(t => t.status === 'Open').length} open · ${d.length} total`; if (!d.length) { document.getElementById('tb-sup').innerHTML = `<tr><td colspan="7"><div class="empty"><div class="eico">🎫</div><p>No tickets</p></div></td></tr>`; return; } document.getElementById('tb-sup').innerHTML = d.map((t, i) => `<tr><td><span class="mono" style="color:var(--ac)">${t.id}</span></td><td><div style="display:flex;align-items:center;gap:6px">${uAvt(t.user, i)}<span>${t.user}</span></div></td><td><span class="bdg bg-o">${t.type}</span></td><td style="font-size:12px;max-width:130px">${t.subject}</td><td>${bdg(t.status)}</td><td style="font-size:12px;color:var(--tx3)">${t.date}</td><td><div style="display:flex;gap:3px"><button class="btn bp bsm" onclick="openReply('${t.id}')">💬</button>${t.status !== 'Closed' ? `<button class="btn bg bsm" onclick="closeTkt('${t.id}')">✕</button>` : ''}</div></td></tr>`).join(''); }
+        function openReply(id) { const t = DB.support.find(x => x.id === id); replyTktId = id; document.getElementById('tkt-info').innerHTML = `<div style="background:var(--sf2);border-radius:8px;padding:10px"><div style="font-weight:600">${t.id} — ${t.user}</div><div style="font-size:12px;color:var(--tx2);margin-top:2px">${t.subject}</div><div style="margin-top:5px">${bdg(t.status)}</div></div>${t.replies.map(r => `<div style="background:var(--acg);border-radius:6px;padding:6px 10px;font-size:12px;margin-top:5px">${r}</div>`).join('')}`; document.getElementById('sup-rep').value = ''; document.getElementById('sup-ns').value = 'In Progress'; openModal('mo-sup-reply'); }
+        function sendReply() { const rep = document.getElementById('sup-rep').value.trim(); if (!rep) { document.getElementById('sup-rep-e').style.display = 'block'; return; } document.getElementById('sup-rep-e').style.display = 'none'; const t = DB.support.find(x => x.id === replyTktId); t.replies.push(rep); t.status = document.getElementById('sup-ns').value; addLog('Support Reply', t.id); toast('Sent!', 'success'); closeModal('mo-sup-reply'); renderSupport(); updBadges(); }
+        function closeTkt(id) { const t = DB.support.find(x => x.id === id); t.status = 'Closed'; addLog('Ticket Closed', t.id); toast('Closed', 'info'); renderSupport(); updBadges(); }
+
+        // NOTIFICATIONS
+        function renderNotifs() { document.getElementById('notif-list').innerHTML = DB.notifications.map(n => `<div style="display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="markRead('${n.id}')"><div style="font-size:16px;flex-shrink:0">${n.icon}</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:${n.read ? 500 : 700};color:${n.read ? 'var(--tx2)' : 'var(--tx)'}">${n.title}</div><div style="font-size:12px;color:var(--tx2);margin-top:1px">${n.body}</div></div><div style="flex-shrink:0"><span style="font-size:11px;color:var(--tx3)">${n.time}</span>${!n.read ? `<br><span class="bdg bg-b" style="padding:1px 5px;margin-top:2px">New</span>` : ''}</div></div>`).join('') || '<div class="empty"><div class="eico">🔔</div><p>No notifications</p></div>'; }
+        function markRead(id) { const n = DB.notifications.find(x => x.id === id); if (n) n.read = true; renderNotifs(); }
+        function markAllRead() { DB.notifications.forEach(n => n.read = true); renderNotifs(); toast('All read', 'info'); }
+        function sendAnn() { const t = document.getElementById('ann-t').value.trim(); const m = document.getElementById('ann-m').value.trim(); if (!t || !m) { toast('Title and message required', 'error'); return; } const to = document.getElementById('ann-to').value; addLog('Announcement', `${t} → ${to}`); toast(`Sent to ${to}!`, 'success'); document.getElementById('ann-t').value = ''; document.getElementById('ann-m').value = ''; }
+
+        // LOGS
+        function renderLogs() { const q = (document.getElementById('log-s')?.value || '').toLowerCase(); let d = DB.logs.filter(l => !q || (l.action + l.target + l.actor).toLowerCase().includes(q)); if (!d.length) { document.getElementById('tb-logs').innerHTML = `<tr><td colspan="5"><div class="empty"><div class="eico">📜</div><p>No logs</p></div></td></tr>`; return; } document.getElementById('tb-logs').innerHTML = d.slice(0, 60).map(l => `<tr><td><span class="mono" style="font-size:11px">${l.time}</span></td><td style="font-size:13px">${l.actor}</td><td style="color:var(--ac)">${l.action}</td><td style="font-size:12px;color:var(--tx2)">${l.target}</td><td>${bdg(l.status)}</td></tr>`).join(''); }
+
+        // SETTINGS
+        function renderSettings() { document.getElementById('s-ref').value = DB.settings.refPct; document.getElementById('s-mw').value = DB.settings.minWd; document.getElementById('s-mr').value = DB.settings.maxRefund; document.getElementById('s-cn').value = DB.settings.company.name; document.getElementById('s-cp').value = DB.settings.company.phone; document.getElementById('s-ce').value = DB.settings.company.email; const tgs = [{ k: 'maintenance', l: 'Maintenance Mode' }, { k: 'registrations', l: 'New Registrations' }, { k: 'autoEmail', l: 'Auto Invoice Email' }, { k: 'whatsapp', l: 'WhatsApp Notifications' }, { k: 'twoFA', l: '2FA Required' }]; document.getElementById('toggles-list').innerHTML = tgs.map(t => `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd)"><span style="font-size:13px;font-weight:500">${t.l}</span><div class="tgl ${DB.settings[t.k] ? 'on' : ''}" onclick="this.classList.toggle('on');DB.settings['${t.k}']=this.classList.contains('on');toast('${t.l} '+(this.classList.contains('on')?'on':'off'),'info')"></div></div>`).join(''); const accs = getAccounts(); document.getElementById('admin-list').innerHTML = accs.map((a, i) => `<div class="ar">${uAvt(a.name, i, 24)}<div><div style="font-size:13px;font-weight:600">${a.name}</div><div style="font-size:11px;color:var(--tx2)">${a.email}</div></div><span class="bdg ${a.role === 'Super Admin' ? 'bg-b' : 'bg-g'}">${a.role}</span>${a.role !== 'Super Admin' ? `<button class="btn bd bsm" onclick="removeAdm(${i})">🗑</button>` : ''}</div>`).join(''); }
+        function saveCom() { DB.settings.refPct = parseFloat(document.getElementById('s-ref').value) || 15; DB.settings.minWd = parseFloat(document.getElementById('s-mw').value) || 500; DB.settings.maxRefund = parseFloat(document.getElementById('s-mr').value) || 60; addLog('Commission Updated', 'Config'); toast('Saved!', 'success'); }
+        function saveCo() { DB.settings.company.name = document.getElementById('s-cn').value.trim(); DB.settings.company.phone = document.getElementById('s-cp').value.trim(); DB.settings.company.email = document.getElementById('s-ce').value.trim(); addLog('Company Info Updated', 'Config'); toast('Saved!', 'success'); }
+        function saveAdmin() { let ok = val('sa-n', v => v.trim(), 'sa-ne', 'Required') && true; ok = val('sa-e', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'sa-ee', 'Required') && ok; if (!ok) return; const accs = getAccounts(); const perms = Array.from(document.querySelectorAll('#mo-admin input[type=checkbox]:checked')).map(c => c.parentElement.textContent.trim()); accs.push({ id: gid('ADM'), name: document.getElementById('sa-n').value.trim(), email: document.getElementById('sa-e').value.trim(), pass: 'Admin@123', otp: '123456', role: 'Sub Admin', perms }); saveAccounts(accs); addLog('Sub Admin Added', document.getElementById('sa-e').value.trim()); toast('Added!', 'success'); closeModal('mo-admin'); document.getElementById('sa-n').value = ''; document.getElementById('sa-e').value = ''; renderSettings(); }
+        function removeAdm(idx) { const accs = getAccounts(); if (!confirm(`Remove ${accs[idx].name}?`)) return; const n = accs[idx].name; accs.splice(idx, 1); saveAccounts(accs); addLog('Sub Admin Removed', n, 'Warning'); toast('Removed', 'warn'); renderSettings(); }
+
+        // INVOICE
+        function showInv(inv) { if (!inv) { toast('Invoice not found', 'warn'); return; } const co = DB.settings.company; document.getElementById('inv-body').innerHTML = `<div class="inv-prev"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #eee;flex-wrap:wrap;gap:10px"><div><div style="font-family:Syne,sans-serif;font-size:17px;font-weight:800;color:#2563eb">${co.name}</div><div style="font-size:12px;color:#555">${co.phone} · ${co.email}</div></div><div style="text-align:right"><div style="font-size:15px;font-weight:800">INVOICE · ${inv.id}</div><div style="font-size:12px;color:#555">${inv.date}</div><span style="display:inline-block;padding:2px 8px;background:#e8f5e9;color:#2e7d32;border-radius:4px;font-size:11px;font-weight:700;margin-top:4px">PAID</span></div></div><div style="background:#f5f5f5;border-radius:8px;overflow:hidden;margin:12px 0"><div style="display:grid;grid-template-columns:3fr 1fr 1fr;padding:7px 10px;background:#eee;font-size:11px;font-weight:700;color:#666;text-transform:uppercase;gap:8px"><span>Service</span><span style="text-align:center">Qty</span><span style="text-align:right">Amount</span></div><div style="display:grid;grid-template-columns:3fr 1fr 1fr;padding:10px;font-size:13px;gap:8px"><span>${inv.service}</span><span style="text-align:center">${inv.qty || 1}</span><span style="text-align:right;font-weight:600">₹${inv.amount.toLocaleString('en-IN')}</span></div></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:15px;font-weight:700;border-top:2px solid #111"><span>Total</span><span>₹${inv.amount.toLocaleString('en-IN')}</span></div><div style="margin-top:10px;font-size:11px;color:#888">${co.footer}</div></div>`; openModal('mo-inv'); }
+
+        // EXPORT
+        function exportCSV(type) { let h = [], r = []; if (type === 'users') { h = ['ID', 'Name', 'Mobile', 'Email', 'KYC', 'Status', 'Orders']; r = DB.users.map(u => [u.id, u.name, u.mobile, u.email, u.kyc, u.status, u.orders]); } else if (type === 'orders') { h = ['Order', 'User', 'Service', 'Qty', 'Amount', 'Payment', 'Status', 'Date']; r = DB.orders.map(o => [o.id, o.user, o.service, o.qty, o.amount, o.payment, o.status, o.date]); } else if (type === 'wd') { h = ['ID', 'User', 'Amount', 'Bank', 'Date', 'Status']; r = DB.withdrawals.map(w => [w.id, w.user, w.amount, w.bank, w.date, w.status]); } else if (type === 'clients') { h = ['Name', 'Email', 'Mobile', 'Orders', 'Paid', 'Tag', 'Last']; r = DB.clients.map(c => [c.name, c.email, c.mobile, c.orders, c.paid, c.tag, c.last]); } else if (type === 'logs') { h = ['Time', 'Actor', 'Action', 'Target', 'Status']; r = DB.logs.map(l => [l.time, l.actor, l.action, l.target, l.status]); } const csv = [h.join(','), ...r.map(row => row.map(v => `"${v}"`).join(','))].join('\n'); const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `altmediia_${type}_${Date.now()}.csv`; a.click(); addLog('CSV Exported', `${type}.csv`); toast('Exported!', 'success'); }
+
+        // MISC
+        function doReject() { const r = document.getElementById('rej-r').value.trim(); if (!r) { document.getElementById('rej-re').style.display = 'block'; return; } document.getElementById('rej-re').style.display = 'none'; if (rejectCb) { rejectCb(r); rejectCb = null; } closeModal('mo-reject'); }
+        function globalSearch(q) { if (!q.trim()) return; const ql = q.toLowerCase(); if (IS_SUPER()) { const u = DB.users.find(u => (u.name + u.email + u.id).toLowerCase().includes(ql)); if (u) { navTo('users'); setTimeout(() => { document.getElementById('usr-s').value = q; renderUsers(); }, 100); return; } } const o = DB.orders.find(o => (o.id + o.user).toLowerCase().includes(ql)); if (o) { navTo('orders'); setTimeout(() => { document.getElementById('ord-s').value = q; renderOrders(); }, 100); } else toast('No results', 'warn'); }
+        document.querySelectorAll('.mo').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLo(); closeSwitchLogin(); closeSwDD(); document.querySelectorAll('.mo.open').forEach(m => m.classList.remove('open')); } });
+        (function () { let tx = 0; document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true }); document.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (window.innerWidth > 900) return; if (dx > 60 && tx < 40) openSB(); else if (dx < -60) closeSB(); }, { passive: true }); })();
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', () => {
+            const t = (() => { try { return localStorage.getItem('alt-theme') || 'dark'; } catch (e) { return 'dark'; } })();
+            ['l-dark', 'l-light'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', (id === 'l-dark' && t === 'dark') || (id === 'l-light' && t === 'light')); });
+            buildOTPRow('l-otprow');
+            buildOTPRow('c-otprow');
+            buildOTPRow('swl-otprow');
+            renderLAccess();
+            updateCType();
+            updateHint();
+        });
+    </script>
+</body>
+
+</html>
